@@ -1,0 +1,21 @@
+{
+  "name": "tangsel-life",
+  "version": "1.0.0",
+  "description": "Game 3D open-world: hidup orang IT hybrid di Ciater, Tangerang Selatan",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "python3 test/alur.py"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "three": "0.186.0"
+  },
+  "private": true
+}
