@@ -4,6 +4,7 @@ import { VHEAD, VERT, FHEAD, KULIT, LAMPU } from './wajah.js';
 import { VM, VMV, FM, MOBIL, KACA } from './cat_mobil.js';
 
 export const U = {
+  uFok: { value: new THREE.Vector4() }, uPudar: { value: 0 },
   uTime: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 },
   uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uSky: { value: new THREE.Color(0.5, 0.7, 1) },
@@ -77,6 +78,7 @@ vec2 ed=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);ret
 export function enhance(mat, kind, o = {}) {
   const F = o.foto === false ? null : FOTO[kind], wetK = ['asphalt', 'paving', 'concrete'].includes(kind) && !o.local;
   const bk = ['asphalt', 'paving', 'concrete', 'grass', 'plaster', 'cat', 'tile', 'roof'].includes(kind) && !o.local;
+  const pudar = !['asphalt', 'paving', 'grass', 'tile', 'marmer'].includes(kind) && o.pudar !== false;
   const { bump = 0.02, local = false, rim = 0.12, glow = 0, sss = 0, vert = '' } = o;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uBase: { value: 0 } });
@@ -88,12 +90,13 @@ export function enhance(mat, kind, o = {}) {
       wq=instanceMatrix*wq;wn=mat3(instanceMatrix)*wn;
       #endif
       vWP=(modelMatrix*wq).xyz;vWN=normalize(mat3(modelMatrix)*wn);vNP=${local ? 'position' : 'vWP'};`);
-    s.fragmentShader = (o.fhead || '') + `varying vec3 vWP;varying vec3 vNP;varying vec3 vWN;uniform float uTime,uNight,uWet,uBase;uniform vec3 uSun,uSunCol,uSky;
+    s.fragmentShader = (o.fhead || '') + `varying vec3 vWP;varying vec3 vNP;varying vec3 vWN;uniform float uTime,uNight,uWet,uBase;uniform vec3 uSun,uSunCol,uSky;uniform vec4 uFok;uniform float uPudar;
     ${F ? 'uniform sampler2DArray uFoto,uDetail;vec3 gT=vec3(0.),gB=vec3(0.),gD=vec3(.5,.5,.5);' : ''}
     ${bk ? 'uniform sampler2D uBake;' : ''}float gH=0.,puddle=0.,winOn=0.;vec3 winCol=vec3(0.);${NOISE}
     ${wetK ? 'uniform sampler2D uPrev;uniform mat4 uProj;uniform float uSSR;' + SSR : ''}
     ` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
+      ${pudar ? `if(uPudar>0.&&vWP.y>uFok.y-.95){vec3 cw=vWP-cameraPosition,ax=uFok.xyz-cameraPosition;float aL=length(ax);ax/=aL;float at=dot(cw,ax);vec3 rv=cw-ax*at;rv.y*=.6;float pk=(1.-smoothstep(.55,1.05,length(rv)/(uPudar*${['bark', 'leaf', 'metal', 'concrete', 'wood', 'fabric'].includes(kind) ? 'mix(2.5,1.,clamp(at/aL*1.15,0.,1.))' : '1.'})))*step(at,aL-uFok.w)*.94;pk=max(pk,1.-smoothstep(${kind === 'orang' ? '.3,.6' : '.5,1.25'},length(cw)));if(pk>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<pk)discard;}` : ''}
       float gR=0.;{vec3 P=vNP;vec3 C=diffuseColor.rgb;float H=0.,R=0.;${KIND[kind]}
       ${F ? `{vec3 an=abs(vWN);vec2 fu;if(an.y>.62){fu=P.xz;gT=vec3(1.,0.,0.);gB=vec3(0.,0.,1.);}else if(an.x>an.z){fu=P.zy;gT=vec3(0.,0.,1.);gB=vec3(0.,1.,0.);}else{fu=P.xy;gT=vec3(1.,0.,0.);gB=vec3(0.,1.,0.);}
         fu*=${F[1].toFixed(3)};vec3 a=texture(uFoto,vec3(fu,${F[0]}.)).rgb;vec3 b2=texture(uFoto,vec3(fu*.31+.37,${F[0]}.)).rgb;vec3 ph=mix(a,a*b2*4.6,.6)*4.6;C*=mix(vec3(1.),ph,${F[2].toFixed(2)});gD=texture(uDetail,vec3(fu,${F[0]}.)).rgb;R+=(gD.z-.6)*${F[4].toFixed(2)};}` : ''}
@@ -247,5 +250,7 @@ export class Collider {
       let nx, nz; if (d > 1e-5) { nx = qx + ex / d * r; nz = qz + ez / d * r; } else { const a = o.hx - Math.abs(lx), b = o.hz - Math.abs(lz); if (a < b) { nx = Math.sign(lx || 1) * (o.hx + r); nz = lz; } else { nx = lx; nz = Math.sign(lz || 1) * (o.hz + r); } }
       p.x = o.x + nx * o.c + nz * o.s; p.z = o.z - nx * o.s + nz * o.c; hit = true;
     } return hit; }
+  // hanya bangunan dan tembok tinggi yang menahan kamera; tiang, pohon, dan pagar rendah memudar lewat shader
+  tembok(x, y, z, pad = .14) { for (const o of this.near(x, z)) { if (o.y1 - o.y0 < 1.9 || Math.max(o.hx, o.hz) < .6 || y < o.y0 || y > o.y1) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + pad && Math.abs(dx * o.s + dz * o.c) < o.hz + pad) return true; } return false; }
   inside(x, y, z, pad = .12) { for (const o of this.near(x, z)) { if (y < o.y0 || y > o.y1) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + pad && Math.abs(dx * o.s + dz * o.c) < o.hz + pad) return true; } return false; }
 }
