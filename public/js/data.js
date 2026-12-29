@@ -10,7 +10,7 @@ export const ITEMS = {
 // restoran di aplikasi pesan makan: [id, nama, jenis, x, z, jam buka, jam tutup, [menu, harga, efek]]
 export const JELAJAH = ['taman', 'gate', 'gapura', 'warung', 'kopi', 'klinik', 'tandon', 'masjid', 'sd', 'gang', 'viktor', 'mal', 'spbu', 'lapak', 'serpongjaya', 'grosir', 'puspitek', 'datacenter', 'auditorium', 'stRabun', 'stSerpong', 'pasar'];
 export const RESTO = [
-  ['burger', 'Burger Jagoan', 'Burger, kentang', 493, 560, 0, 24, [['Burger sapi keju', 38000, { lapar: 42, mood: 8 }], ['Paket ayam krispi', 45000, { lapar: 55, mood: 7 }], ['Kentang besar', 22000, { lapar: 18, mood: 6 }], ['Es krim cone', 9000, { mood: 9 }]]],
+  ['burger', 'Burger Jagoan', 'Burger, kentang', 457, 531, 0, 24, [['Burger sapi keju', 38000, { lapar: 42, mood: 8 }], ['Paket ayam krispi', 45000, { lapar: 55, mood: 7 }], ['Kentang besar', 22000, { lapar: 18, mood: 6 }], ['Es krim cone', 9000, { mood: 9 }]]],
   ['ayam', 'Ayam Goreng Jago', 'Ayam, nasi', 283, 578, 9, 23, [['2 ayam + nasi', 42000, { lapar: 58, mood: 6 }], ['Ember keluarga', 145000, { lapar: 80, mood: 12, harmoni: 8 }], ['Sup krim', 14000, { lapar: 14, energi: 4 }]]],
   ['level', 'Ayam Level', 'Ayam pedas', 417, 560, 10, 22, [['Ayam saus level 3', 39000, { lapar: 50, mood: 9 }], ['Ayam saus level 5', 41000, { lapar: 50, mood: 13, energi: -4 }], ['Nasi kulit crispy', 27000, { lapar: 38, mood: 6 }]]],
   ['bento', 'Bento Kita', 'Jepang', 230, 560, 10, 22, [['Bento teriyaki', 48000, { lapar: 55, mood: 7 }], ['Ebi furai 4 pcs', 32000, { lapar: 28, mood: 7 }], ['Es ocha', 9000, { energi: 6 }]]],

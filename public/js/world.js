@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { boxG, prismG, U, M, Builder, Collider, textSign, enhance, NOISE, rnd, clamp, lerp } from './core.js';
 import { kawasan } from './kawasan.js';
+import { titik } from './titik.js';
 import { GANG } from './gang.js';
 
 const V = (x, z) => new THREE.Vector3(x, 0, z);
@@ -38,6 +39,7 @@ export const ROADS = [
   { id: 'babakan', name: 'Jl. AMD Babakan Pocis', w: 3.4, k: 1, pts: L_('519,571 539,659 549,737 539,827 548,886') },
   { id: 'kelapadua', name: 'Gg. Kelapa Dua', w: 3, k: 1, pts: L_('384,569 387,640 382,707 404,756') },
   { id: 'damai', name: 'Jl. Damai', w: 2.8, k: 1, pts: L_('338,567 335,539 334,526 335,507') },
+  { id: 'gis', name: 'Jalan Masuk Sekolah', w: 3, pave: 1, k: 1, pts: L_('147,565 147,556 144,541 138.5,526 132.5,495 129,462') },
   { id: 'garden1', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[433, 428], [468, 428], [504, 428]] },
   { id: 'garden2', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[443, 470], [472, 470], [504, 470]] },
   { id: 'cl0', name: 'Ciater Jaya Residence', w: 3.6, pave: 1, pts: [[522, 287], [460, 287], [348, 287]] },
@@ -385,7 +387,7 @@ export function buildWorld(scene, q) {
     let f = along('jamat', 540, 246, 10, 'kopi'); ruko(f, { name: 'KOPI TETANGGA', k: 'putih', w: 7 }); for (const x of [-2, 2]) { f.cbox('wood', '#7a5638', x, .7, 2.8, .9, .06, .9); f.cyl('metal', '#333', x, .1, 2.8, .05, .6, 6); for (const s of [-.8, .8]) f.cyl('plain', '#d9822b', x + s, .12, 2.8, .2, .42, 10); } p = f.w(0, 1.6); place('kopi', ...p, 'Kopi Tetangga', 'shop'); act('shop:kopi', p[0], 0, p[1], 'Pesan kopi', 2.4);
     f = along('gangmasjid', 380, 30, 10, 'klinik'); ruko(f, { name: 'KLINIK CIATER SEHAT', k: 'hijau', w: 9 }); p = f.w(0, 1.6); place('klinik', ...p, 'Klinik Ciater Sehat', 'shop'); act('klinik', p[0], 0, p[1], 'Periksa di klinik', 2.4);
     // Buaran
-    f = along('puspitek', 150, 540, 12.5, 'bengkel'); ruko(f, { name: 'BENGKEL MAS BRO', k: 'merah', w: 9, d: 9 }); p = f.w(0, 2.4); place('bengkel', ...p, 'Bengkel Mas Bro', 'shop'); act('bengkel', p[0], 0, p[1], 'Servis kendaraan', 3); for (let i = 0; i < 4; i++) f.geo('plain', '#222', new THREE.TorusGeometry(.28, .09, 8, 16), -3.8 + i * .2, .4, 3 - i * .1, 1, 1, 1, 0, 1.2);
+    f = along('puspitek', 133, 540, 11.5, 'bengkel'); ruko(f, { name: 'BENGKEL MAS BRO', k: 'merah', w: 9, d: 9 }); p = f.w(0, 2.4); place('bengkel', ...p, 'Bengkel Mas Bro', 'shop'); act('bengkel', p[0], 0, p[1], 'Servis kendaraan', 3); for (let i = 0; i < 4; i++) f.geo('plain', '#222', new THREE.TorusGeometry(.28, .09, 8, 16), -3.8 + i * .2, .4, 3 - i * .1, 1, 1, 1, 0, 1.2);
     p = warung(along('buaran', 50, 430, 11, 'madura'), 'WARUNG MADURA 24 JAM', 'merah', { wall: '#d9a441' }); place('madura', ...p, 'Warung Madura 24 Jam', 'shop'); act('shop:madura', p[0], 0, p[1], 'Belanja di warung', 2.6);
     f = along('puspitek', 110, 600, 13, 'lele'); f.cbox('wood', '#8a6240', 0, 0, 0, 3.4, 1, .7); f.box('plain', '#2b7bd1', 0, 2.5, 1, 5, .06, 5.4); for (const [x, z] of [[-2.4, -1.4], [2.4, -1.4], [-2.4, 3.4], [2.4, 3.4]]) f.cyl('metal', '#888', x, 0, z, .04, 2.5, 6); f.sign(S(['PECEL LELE', 'Lele - Ayam - Tahu Tempe'], 'putih', 5, { stripe: '#b3261e' }), 0, 1.9, 3.7, 4.8, .96); f.box('emis', '#fff3d0', 0, 2.3, 1, .8, .1, .1); f.cbox('wood', '#7a5638', 0, .7, 2, 4, .06, .7); reserve(f, -4, 4, -3, 4); p = f.w(0, 2.9); place('lele', ...p, 'Pecel Lele Buaran', 'shop'); act('shop:lele', p[0], 0, p[1], 'Makan pecel lele', 2.4);
     // SPBU
@@ -399,12 +401,13 @@ export function buildWorld(scene, q) {
     [[-520, 640, 0], [-420, 650, 1], [-530, 740, 1], [-440, 745, 0], [-540, 830, 0], [-440, 840, 1]].forEach(([x, z, k], i) => { const g2 = along('puspa', x, z, 13, i === 2 ? 'lab' : null); const fl = 3 + k; g2.cbox('plaster', '#dfe3e0', 0, 0, -6, 30, fl * 3.6, 13); for (let y = 0; y < fl; y++) { g2.box('concrete', '#a7aba8', 0, y * 3.6 + 2.9, .55, 30.2, .5, .3); for (let u = -13.5; u <= 13.5; u += 3) if (!(y === 0 && Math.abs(u) < 2)) g2.quad('win', '#3d5561', u, y * 3.6 + 1.85, .54, 2.5, 1.7); } g2.box('plain', '#41525c', 0, 0, 1.6, 6, .2, 3); g2.box('concrete', '#c9cdc9', 0, 3, 1.8, 6.4, .3, 3.4); g2.quad('win', '#5c7680', 0, 1.6, .56, 3.4, 2.8); g2.sign(S(['LAB MATERIAL', 'LAB ENERGI', 'PUSAT DATA', 'INKUBATOR TEKNOLOGI', 'LAB KIMIA', 'AUDITORIUM'][i], 'biru', 7), 0, fl * 3.6 - .75, .75, 7, 1); if (i === 2) { const [a, b] = g2.w(0, 3.6); place('datacenter', a, b, 'Pusat Data Puspiptek'); act('datacenter', a, 0, b, 'Pusat Data', 3); } if (i === 5) { const [a, b] = g2.w(0, 3.6); place('auditorium', a, b, 'Auditorium Puspiptek'); act('auditorium', a, 0, b, 'Auditorium', 3); } reserve(g2, -16, 16, -14, 5); });
     // kampus di Perempatan Viktor
     const k = along('puspitek', 185, 538, 14, 'kampus'); }
-  place('viktor', 47, 565, 'Perempatan Viktor'); { const g2 = along('puspitek', 205, 530, 13); g2.cbox('plaster', '#e9ecec', 0, 0, -9, 26, 18, 14); for (let y = 0; y < 5; y++) for (let u = -11; u <= 11; u += 2.75) g2.quad('win', '#3d5561', u, y * 3.5 + 2.1, -1.96, 2.2, 1.9); g2.box('plain', '#114b8c', 0, 14.6, -1.8, 26.1, 1.7, .4); g2.sign(S('KAMPUS VIKTOR', 'biru', 7), 0, 15.45, -1.55, 8.6, 1.3); reserve(g2, -14, 14, -17, 3); }
+  place('viktor', 47, 565, 'Perempatan Viktor'); 
   // ---- Tandon Ciater ----
   { place('tandon', 266, -21, 'Tandon Ciater'); const f = B.frame(268, 0, -10, -Math.PI / 2); FR.tandon = B.frame(LAKE.x - LAKE.a, 0, LAKE.z, 0); f.sign(S(['TANDON CIATER', 'Ruang terbuka publik'], 'hijau', 5), 0, 2.4, 0, 5, 1); f.cbox('concrete', '#8b8f8a', 0, 0, -.15, 5.4, 1.9, .2); f.box('concrete', '#8b8f8a', 0, 1.9, -.15, 5.4, 1, .1);
     for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283, x = LAKE.x + Math.cos(a) * (LAKE.a + 5), z = LAKE.z + Math.sin(a) * (LAKE.b + 5), b = Math.atan2(-Math.sin(a) * (LAKE.a + 5), Math.cos(a) * (LAKE.b + 5)); B.frame(x, .0, z, b).box('paving', '#b06a4a', 0, 0, 0, 2.6, .03, 4.6); stamp(x, z, 2, 2); if (i % 9 === 0) { lampPost(x + Math.cos(a) * 1.8, z + Math.sin(a) * 1.8, b - Math.PI / 2, 4); } if (i % 6 === 3) tree(x + Math.cos(a) * 6, z + Math.sin(a) * 6, pick([0, 1, 2]), .8 + R() * .4); if (i % 11 === 4) { const g2 = B.frame(x + Math.cos(a) * 2.2, 0, z + Math.sin(a) * 2.2, b + Math.PI / 2 + Math.PI); g2.cbox('wood', '#7a5638', 0, .35, 0, 1.8, .1, .5); g2.box('concrete', '#777', 0, 0, 0, 1.4, .35, .3); } }
     act('mancing', LAKE.x - LAKE.a - 2, 0, LAKE.z - 4, 'Mancing', 3.4); act('piknik', LAKE.x - LAKE.a - 8, 0, LAKE.z + 12, 'Gelar tikar', 4); }
 
+  titik({ B, S, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, act, NIGHTL, motor: motorParkir, toren, ac, pick, low, FR });
   kawasan({ B, S, along, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, HOUSES, TONE, R, pick, FR, maskAt, low, NIGHTL });
   // ---- bangunan sepanjang jalan ----
   const RUKO = ['TOKO BANGUNAN JAYA', 'PANGKAS RAPI', 'LAUNDRY KILOAN', 'SERVIS LAPTOP & HP', 'APOTEK WARGA', 'FOTOKOPI & ATK', 'SOTO BETAWI BANG ALI', 'AYAM GEPREK LEVEL 5', 'BAKSO MAS KUMIS', 'SATE PADANG UNI', 'MARTABAK BANGKA', 'NASI UDUK BU ELI', 'TOKO SEMBAKO', 'OPTIK TERANG', 'WARUNG TEGAL BAHARI', 'CUCI MOTOR KINCLONG', 'PET SHOP MEONG', 'TOKO LISTRIK ABADI', 'RUMAH MAKAN SUNDA', 'BIMBEL PINTAR', 'KUE BASAH BU RT', 'JAHIT & PERMAK', 'AIR ISI ULANG', 'MIE AYAM WONOGIRI']; let rn = 0;
