@@ -117,6 +117,7 @@ export function enhance(mat, kind, o = {}) {
       ${sss ? `float tr=pow(clamp(dot(-V,uSun),0.,1.),3.)*.9+.22*clamp(dot(-NN,uSun),0.,1.);
         outgoingLight+=diffuseColor.rgb*vec3(1.15,1.25,.45)*uSunCol*tr*${sss.toFixed(2)};` : ''}
       ${wetK ? `if(uSSR>.5&&uWet>.12&&vWN.y>.9){float wk=max(puddle,.3*smoothstep(.12,.7,uWet));vec3 rn=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.82));vec4 rf=ssr(-vViewPosition,rn);float fe=.05+.95*pow(1.-clamp(dot(V,vec3(0.,1.,0.)),0.,1.),3.5);outgoingLight=mix(outgoingLight,rf.rgb,rf.a*wk*clamp(fe*1.35+.12,0.,.9));}` : ''}}
+      if(!(dot(outgoingLight,vec3(1.))<9e3))outgoingLight=vec3(.02); // cegah satu piksel rusak (NaN) disebar bloom jadi layar hitam
       #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => kind + bump + local + rim + glow + sss + vert.length + (o.always ? 'a' : '') + (F ? 'f' : '');

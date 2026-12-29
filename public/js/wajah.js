@@ -99,7 +99,7 @@ if(pt==0){float n=vnoise(P*420.);float w=fbm(vec3(P.x*7.,P.y*13.,P.z*7.));float 
 else if(pt==1){gSk=1.;R=-.2;float po=vnoise(P*900.),bl=fbm(P*38.);
  C*=.96+.12*bl;C=mix(C,C*vec3(1.05,.96,.94),.35*fbm(P*14.));H=po*.32+vnoise(P*2200.)*.12;
  if(c.y>-.2&&c.z>.0){
-  float s=sign(c.x);vec2 e=vec2(ax-.0315,c.y);e.y-=e.x*.09;float k=e.x/(e.x<0.?.0146:.0152);float g=max(0.,1.-k*k);float yu=.0044*pow(g,.72)*(1.+.08*fem),yl=-.0033*pow(g,.85);
+  float s=sign(c.x);vec2 e=vec2(ax-.0315,c.y);e.y-=e.x*.09;float k=e.x/(e.x<0.?.0146:.0152);float g=max(0.,1.-k*k);float yu=.0044*pow(abs(g),.72)*(1.+.08*fem),yl=-.0033*pow(abs(g),.85);
   float fz=smoothstep(.045,.06,c.z);float din=min(yu-e.y,e.y-yl);if(fz>.5&&abs(k)<1.&&din>0.)discard;
   float du=e.y-yu,dl=yl-e.y;float near=smoothstep(1.25,.95,abs(k))*fz;
   C*=1.-.72*near*smoothstep(.0011+.0007*fem*smoothstep(-.3,.9,k),.0002,abs(du));C*=1.-.34*near*smoothstep(.0008,.0,abs(dl));C=mix(C,C*vec3(1.12,.82,.78),near*smoothstep(.0016,.0004,dl)*step(0.,dl)*.6);
@@ -109,17 +109,17 @@ else if(pt==1){gSk=1.;R=-.2;float po=vnoise(P*900.),bl=fbm(P*38.);
   float t=clamp((ax-.0095)/.043,0.,1.);float yb=.0182+.0062*sin(t*2.35)-.0012*t+vQ.y*.0006;float th=(.0052-.0016*fem+.0008*vQ.y)*(1.-.68*t)*smoothstep(-.02,.12,(ax-.0095)/.043);float bd=abs(c.y-yb);float st=vnoise(vec3((ax*.8+(c.y-yb)*(1.4-t*2.4))*1500.,(c.y-yb)*260.,s*7.));
   float bm=smoothstep(th*1.25,th*.35,bd)*smoothstep(1.0,.9,t)*step(.0095,ax+.0005);bm*=smoothstep(.12,.55,st+.35*smoothstep(th,.0,bd));C=mix(C,mix(hcol,C*.35,.25),bm*fz*.93);H+=bm*st*1.2;
   // bibir
-  float yc=c.y+.0683+.35*c.x*c.x*0.;float lu=.0072*pow(max(0.,1.-pow(ax/.0262,2.)),.8);lu*=1.-.17*exp(-pow(ax/.0032,2.))+.06*exp(-pow((ax-.0065)/.003,2.));float ll=.0098*pow(max(0.,1.-pow(ax/.0238,2.)),.75);float mz=smoothstep(.055,.065,c.z);
+  float yc=c.y+.0683+.35*c.x*c.x*0.;float lu=.0072*pow(max(0.,1.-pow(ax/.0262,2.)),.8);lu*=1.-.17*exp(-pow(abs(ax/.0032),2.))+.06*exp(-pow(abs((ax-.0065)/.003),2.));float ll=.0098*pow(max(0.,1.-pow(ax/.0238,2.)),.75);float mz=smoothstep(.055,.065,c.z);
   float lm=(yc>0.?smoothstep(lu+.0005,lu-.0007,yc):smoothstep(ll+.0006,ll-.0010,-yc))*mz*step(ax,.0265);vec3 lc=mix(C*vec3(.86,.60,.58),vec3(.44,.115,.105)*(.55+1.05*dot(C,vec3(.4))),.18+.42*fem);float wr=vnoise(vec3(c.x*900.,c.y*120.,2.));C=mix(C,lc*(.86+.2*wr)*(yc>0.?.86:1.04),lm*(.88));R+=lm*(.12-.1*fem);H+=lm*wr*.8;
-  C*=1.-.5*mz*smoothstep(.0013,.0,abs(yc))*step(ax,.0275);C*=1.-.3*mz*exp(-(pow(ax-.0272,2.)+yc*yc)/.0000045);
+  C*=1.-.5*mz*smoothstep(.0013,.0,abs(yc))*step(ax,.0275);C*=1.-.3*mz*exp(-(pow(abs(ax-.0272),2.)+yc*yc)/.0000045);
   float mh=length(dFdx(vWP)+dFdy(vWP))/max(abs(dFdx(vQ.z))+abs(dFdy(vQ.z)),1e-4),mo1=smoothstep(.0012,.0035,mh);if(vQ.z>.03&&vQ.z<.97&&mz>.5&&mo1>.01){float q=vQ.z;vec3 mo=vec3(.055,.012,.012);float tw=.5+.5*cos(c.x*760.);float up=smoothstep(.44,.40,q)*smoothstep(.022,.018,ax);mo=mix(mo,vec3(.52,.49,.44)*(.72+.28*smoothstep(.0,.25,tw)),up);float to=smoothstep(.62,.8,q)*smoothstep(.02,.012,ax);mo=mix(mo,vec3(.36,.11,.11),to*.8);C=mix(C,mo,smoothstep(.0275,.0245,ax)*mo1);gSk=.3;}
   // hidung, pipi, kerutan
-  C=mix(C,C*vec3(1.13,.88,.84),.55*exp(-(ax*ax+pow(c.y+.036,2.))/.00022)*fz+(.42+.3*fem)*exp(-(pow(ax-.043,2.)+pow(c.y+.030,2.))/.00034)*fz);
-  float ns=exp(-(pow(ax-.0064,2.)/.0000085+pow(c.y+.0462,2.)/.0000062))*smoothstep(.082,.086,c.z);C*=1.-.8*ns;
-  float al=exp(-pow((length(vec2(ax-.0125,c.y+.0395))-.0072)/.0009,2.))*step(.0125,ax)*smoothstep(.07,.075,c.z);C*=1.-.25*al;
-  float nl=exp(-pow((ax-.0195-(-.042-c.y)*.40)/(.0027),2.))*smoothstep(-.074,-.064,c.y)*smoothstep(-.038,-.046,c.y)*fz;C*=1.-(.05+.20*age)*nl;H-=nl*age*2.5;
-  float fw=exp(-pow((fract((c.y+c.x*c.x*3.)*105.)-.5)/.10,2.))*smoothstep(.034,.042,c.y)*smoothstep(.068,.058,c.y)*smoothstep(.048,.03,ax);C*=1.-.20*age*fw;H-=fw*age*3.;
-  float cf=exp(-pow((fract((c.y-(ax-.05)*.0)*260.+(ax-.05)*70.*sign(c.y+.002))-.5)/.14,2.))*exp(-(pow(ax-.053,2.)/.00003+pow(c.y+.001,2.)/.00009));C*=1.-.32*age*cf;
+  C=mix(C,C*vec3(1.13,.88,.84),.55*exp(-(ax*ax+pow(abs(c.y+.036),2.))/.00022)*fz+(.42+.3*fem)*exp(-(pow(abs(ax-.043),2.)+pow(abs(c.y+.030),2.))/.00034)*fz);
+  float ns=exp(-(pow(abs(ax-.0064),2.)/.0000085+pow(abs(c.y+.0462),2.)/.0000062))*smoothstep(.082,.086,c.z);C*=1.-.8*ns;
+  float al=exp(-pow(abs((length(vec2(ax-.0125,c.y+.0395))-.0072)/.0009),2.))*step(.0125,ax)*smoothstep(.07,.075,c.z);C*=1.-.25*al;
+  float nl=exp(-pow(abs((ax-.0195-(-.042-c.y)*.40)/(.0027)),2.))*smoothstep(-.074,-.064,c.y)*smoothstep(-.038,-.046,c.y)*fz;C*=1.-(.05+.20*age)*nl;H-=nl*age*2.5;
+  float fw=exp(-pow(abs((fract((c.y+c.x*c.x*3.)*105.)-.5)/.10),2.))*smoothstep(.034,.042,c.y)*smoothstep(.068,.058,c.y)*smoothstep(.048,.03,ax);C*=1.-.20*age*fw;H-=fw*age*3.;
+  float cf=exp(-pow(abs((fract((c.y-(ax-.05)*.0)*260.+(ax-.05)*70.*sign(c.y+.002))-.5)/.14),2.))*exp(-(pow(abs(ax-.053),2.)/.00003+pow(abs(c.y+.001),2.)/.00009));C*=1.-.32*age*cf;
   // bayangan cukur / jenggot tipis
   float jz=smoothstep(-.050,-.060,c.y+max(0.,ax-.045)*-.8)*smoothstep(-.128,-.112,c.y)*(1.-lm)*smoothstep(-.02,.02,c.z);jz*=1.-.75*smoothstep(.012,.0,abs(ax-.034))*smoothstep(-.078,-.066,c.y);float sb=smoothstep(.52,.75,vnoise(P*1500.));C=mix(C,mix(hcol,C*.55,.55),jz*(1.-fem)*clamp(vPt.z,0.,1.)*(.22+.55*sb));
   float ml=smoothstep(.0011,.0007,length(vec2(c.x-(vQ.w-.5)*.09,c.y+.02+fract(vQ.w*7.)*.05)));C=mix(C,vec3(.07,.035,.025),ml*step(.55,fract(vQ.w*13.))*.8);

@@ -425,7 +425,7 @@ export function buildWorld(scene, q) {
     fragmentShader: `uniform vec3 color,uSun,uSunCol,uSky,fogC;uniform float uT,fogD;uniform sampler2D tDiffuse;varying vec4 vUv;varying vec3 w;${NOISE}
     void main(){vec3 p=vec3(w.xz*.55,uT*.35);float e=.12;float n0=fbm(p+vec3(uT*.15,0.,0.)),nx=fbm(p+vec3(e+uT*.15,0.,0.)),ny=fbm(p+vec3(uT*.15,e,0.));float L=length(cameraPosition-w);vec2 d=vec2(nx-n0,ny-n0)/e/(1.+L*.05);
     vec3 N=normalize(vec3(-d.x*.16,1.,-d.y*.16)),Vv=(cameraPosition-w)/L;vec4 q=vUv;q.xy+=d*.05*q.w;vec3 rf=texture2DProj(tDiffuse,q).rgb;
-    float f=.06+.94*pow(1.-max(dot(N,Vv),0.),4.);vec3 deep=color*(.35+.8*uSunCol);vec3 c=mix(deep,rf,clamp(f+.18,0.,.92));c+=uSunCol*pow(max(dot(reflect(-Vv,N),uSun),0.),220.)*3.;
+    float f=.06+.94*pow(clamp(1.-dot(N,Vv),0.,1.),4.);vec3 deep=color*(.35+.8*uSunCol);vec3 c=mix(deep,rf,clamp(f+.18,0.,.92));c+=uSunCol*pow(max(dot(reflect(-Vv,N),uSun),0.),220.)*3.;
     c=mix(c,fogC,1.-exp(-fogD*fogD*L*L));gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
