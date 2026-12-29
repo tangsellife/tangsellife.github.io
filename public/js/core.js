@@ -34,9 +34,9 @@ const KIND = {
   orang: KULIT, mobil: MOBIL, kacamobil: KACA,
   cat: `C*=.985+.025*vnoise(P*2.3);H=vnoise(P*70.)*.25;`,
   marmer: `vec2 q=abs(fract(vec2(P.x,P.z)/1.2)-.5);float e=smoothstep(.4985,.4945,max(q.x,q.y));vec3 s=P+vec3(floor(P.x/1.2)*7.,0.,floor(P.z/1.2)*3.);float v=abs(fbm(s*1.1+fbm(s*2.6)*1.6)-.5);C*=mix(vec3(.8,.82,.84),vec3(1.),smoothstep(0.,.05,v)*.45+.55)*mix(.8,1.,e)*(.985+.02*vnoise(P*5.));`,
-  plaster: `float n=fbm(P*1.7);float f=vnoise(P*22.);C*=.86+.28*n;
-    float grime=smoothstep(1.1,0.,vWP.y-uBase)*.32*vnoise(P*3.);C*=1.-grime;
-    float streak=smoothstep(.62,.9,vnoise(vec3(P.x*4.,P.y*.35,P.z*4.)));C*=1.-streak*.16;H=f*.5+n*.8;R+=.12*(f-.5);`,
+  plaster: `float n=fbm(P*1.7);float f=vnoise(P*22.);C*=.94+.13*n;
+    float grime=smoothstep(.7,0.,vWP.y-uBase)*.2*vnoise(P*3.);C*=1.-grime;
+    float streak=smoothstep(.62,.9,vnoise(vec3(P.x*4.,P.y*.35,P.z*4.)));C*=1.-streak*.06;H=f*.5+n*.8;R+=.12*(f-.5);`,
   asphalt: `float n=fbm(P*.55);float g=h13(floor(P*38.));float g2=vnoise(P*16.);
     C*=.72+.42*n+.22*(g-.5);float patch_=smoothstep(.6,.63,vnoise(P*.16+4.));C*=1.-.24*patch_;
     float cr=abs(vnoise(P*.8+fbm(P*2.)*1.4)-.5);C*=mix(.55,1.,smoothstep(.0,.018,cr));
@@ -202,14 +202,16 @@ export class Builder {
   frame(x, y, z, ry = 0) { return new Frame(this, x, y, z, ry); }
   build(parent) {
     for (const k of this.b.values()) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(k.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(k.n, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(k.c, 3)); if (k.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setIndex(k.i);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(k.p, 3)); { const n = k.n.length / 3, N = new Int8Array(n * 4), C = new Uint16Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { N[i * 4 + j] = Math.round(k.n[i * 3 + j] * 127); C[i * 3 + j] = Math.min(65535, Math.round(k.c[i * 3 + j] * 65535)); } g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); }
+       if (k.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setIndex(k.i);
       const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'emis', 'glow'].includes(k.mat); m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
     } this.b.clear();
   }
 }
 const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
 const planeG = new THREE.PlaneGeometry(1, 1);
+// gumpalan daun pot: bentuk tidak rata supaya tidak seperti bola mainan
+const BOLA = new THREE.SphereGeometry(1, 8, 6), DAUN = (() => { const g = new THREE.SphereGeometry(1, 7, 5), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + .2 * Math.sin(x * 9 + y * 5) * Math.cos(z * 8 - y * 7); P.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; })();
 export class Frame {
   constructor(B, x, y, z, ry) { this.B = B; this.x = x; this.y = y; this.z = z; this.ry = ry; this.m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); this.c = Math.cos(ry); this.s = Math.sin(ry); }
   w(x, z) { return [this.x + x * this.c + z * this.s, this.z - x * this.s + z * this.c]; }
@@ -219,7 +221,9 @@ export class Frame {
   box(mat, color, x, y, z, sx, sy, sz, ry = 0) { return this.geo(mat, color, boxG, x, y + sy / 2, z, sx, sy, sz, 0, ry); }
   cbox(mat, color, x, y, z, sx, sy, sz) { this.box(mat, color, x, y, z, sx, sy, sz); return this.col(x, z, sx, sz, y + sy, y); }
   cyl(mat, color, x, y, z, r, h, n = 10, top = 1) { return this.geo(mat, color, cyl(n, top), x, y + h / 2, z, r, h, r); }
-  rod(mat, color, a, b, r) { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(); mt.compose(p3.copy(A).addScaledVector(D, .5), qt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()), s3.set(r, L, r)).premultiply(this.m); this.B.add(mat, cyl(6), mt, color); return this; }
+  rod(mat, color, a, b, r, n = 6) { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(); mt.compose(p3.copy(A).addScaledVector(D, .5), qt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()), s3.set(r, L, r)).premultiply(this.m); this.B.add(mat, cyl(n), mt, color); return this; }
+  daun(color, x, y, z, a, b = a) { return this.geo('grass', color, DAUN, x, y, z, a, b, a, 0, x * 7 + z * 3); }
+  bola(mat, color, x, y, z, a, b = a, c = a) { return this.geo(mat, color, BOLA, x, y, z, a, b, c); }
   sph(mat, color, x, y, z, a, b = a, c = a) { return this.geo(mat, color, sphG, x, y, z, a, b, c); }
   gable(color, x, y, z, sx, h, sz, ry = 0, mat = 'roof') { return this.geo(mat, color, prismG, x, y, z, sx, h, sz, 0, ry); }
   hip(color, x, y, z, sx, h, sz, ry = 0) { return this.geo('roof', color, hipG, x, y, z, sx, h, sz, 0, ry); }

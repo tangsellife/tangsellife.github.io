@@ -1,7 +1,7 @@
 import sys,asyncio,time,os,mimetypes
 from playwright.async_api import async_playwright
 N={}
-ROOT='/home/claude/tangsel-life'
+import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 async def page(b,url='http://localhost:3000/',mobile=True,w=412,h=892,touch=True):
     c=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=mobile,device_scale_factor=1)
     p=await c.new_page()
