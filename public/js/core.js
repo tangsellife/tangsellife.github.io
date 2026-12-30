@@ -34,6 +34,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+7
 const KIND = {
   orang: KULIT, mobil: MOBIL, kacamobil: KACA,
   cat: `C*=.985+.025*vnoise(P*2.3);H=vnoise(P*70.)*.25;`,
+  warga: `H=0.;`,
   marmer: `vec2 q=abs(fract(vec2(P.x,P.z)/1.2)-.5);float e=smoothstep(.4985,.4945,max(q.x,q.y));vec3 s=P+vec3(floor(P.x/1.2)*7.,0.,floor(P.z/1.2)*3.);float v=abs(fbm(s*1.1+fbm(s*2.6)*1.6)-.5);C*=mix(vec3(.8,.82,.84),vec3(1.),smoothstep(0.,.05,v)*.45+.55)*mix(.8,1.,e)*(.985+.02*vnoise(P*5.));`,
   plaster: `float n=fbm(P*1.7);float f=vnoise(P*22.);C*=.94+.13*n;
     float grime=smoothstep(.7,0.,vWP.y-uBase)*.2*vnoise(P*3.);C*=1.-grime;

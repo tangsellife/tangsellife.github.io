@@ -134,6 +134,7 @@ function ac(f, x, y, z, ry = 0) { const g = f.sub(x, y, z, ry); g.box('plain', '
 function toren(f, x, y, z) { for (const [a, b] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]) f.cyl('metal', '#7a7f82', x + a, y, z + b, .05, 1.2, 4); f.box('concrete', '#aaa', x, y + 1.2, z, 1.3, .08, 1.3); f.cyl('plain', '#e58b2b', x, y + 1.28, z, .55, 1.2, 11); f.cyl('plain', '#d67a1c', x, y + 2.48, z, .55, .22, 11, .35); }
 function lampPost(x, z, ry, h = 6.5) { const f = B.frame(x, 0, z, ry); f.cyl('metal', '#6d7478', 0, 0, 0, .09, h, 8, .7); f.rod('metal', '#6d7478', [0, h, 0], [0, h + .35, 1.6], .05); f.box('metal', '#4b5053', 0, h + .27, 1.8, .24, .1, .6); f.box('emis', '#ffd9a0', 0, h + .24, 1.8, .18, .04, .5); const [a, b] = f.w(0, 1.8); LAMPS.push({ x: a, y: h, z: b }); f.col(0, 0, .2, .2, h); }
 
+export const STAF = []; // orang yang menetap di satu titik (satpam, tukang, warga ngobrol)
 export const HOUSES = []; export const CLHOUSE = []; // rumah cluster untuk pemain online
 // rumah deret modern dua lantai: bingkai pelana menonjol, panel kayu, kusen hitam
 const TONE = [['#efece6', '#4a4c50', '#5b3a2c', '#8a5637'], ['#b9afa3', '#f1eee8', '#4b3a31', '#7c4a33'], ['#dcd8d1', '#6c6660', '#2c2d30', '#a56a42'], ['#f3f1ec', '#8f8579', '#3a3c40', '#8a5637'], ['#c9c2b8', '#3f4246', '#26272a', '#94603c']];
@@ -461,7 +462,7 @@ export function buildWorld(scene, q) {
   const X2 = { B, S, ROADS, road, near, along, reserve, free, kios, rnd, tree, place, toren, ac, pick, low, bebas, INTERACT }, KD = titik2(X2, KP);
   persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD);
   kawasan({ B, S, along, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, HOUSES, TONE, R, pick, FR, maskAt, low, NIGHTL });
-  serpongJaya({ ...X2, lampPost, HOUSES }, KP, KD);
+  serpongJaya({ ...X2, lampPost, HOUSES, STAF }, KP, KD);
   // ---- bangunan sepanjang jalan ----
   const RUKO = ['TOKO BANGUNAN JAYA', 'PANGKAS RAPI', 'LAUNDRY KILOAN', 'SERVIS LAPTOP & HP', 'APOTEK WARGA', 'FOTOKOPI & ATK', 'SOTO BETAWI BANG ALI', 'AYAM GEPREK LEVEL 5', 'BAKSO MAS KUMIS', 'SATE PADANG UNI', 'MARTABAK BANGKA', 'NASI UDUK BU ELI', 'TOKO SEMBAKO', 'OPTIK TERANG', 'WARUNG TEGAL BAHARI', 'CUCI MOTOR KINCLONG', 'PET SHOP MEONG', 'TOKO LISTRIK ABADI', 'RUMAH MAKAN SUNDA', 'BIMBEL PINTAR', 'KUE BASAH BU RT', 'JAHIT & PERMAK', 'AIR ISI ULANG', 'MIE AYAM WONOGIRI']; let rn = 0;
   for (const r of ROADS) { if (r.pave || r.komplek || r.id === 'puspa') continue;

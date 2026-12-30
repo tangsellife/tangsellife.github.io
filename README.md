@@ -84,3 +84,7 @@ Tingkat grafik (Hemat, Seimbang, Cantik) ada di layar awal dan menu Setelan. AO 
 | Honda Supra x 125 ([Sketchfab](https://sketchfab.com/3d-models/honda-supra-x-125-6d61abb3aa3a4161bda31ef783111015)) | untitled.vvti | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Model diubah: bagian digabung dan disederhanakan, logo dilepas, tulisan angkot dan pelat nomor diganti, celah panel ditambahkan, cat bisa diganti.
+
+## Kredit karakter manusia
+
+[Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), (c) 2020 Microsoft, lisensi MIT ([teks lisensi](public/model/LISENSI-Rocketbox.txt)). Mesh disederhanakan, dipasang ke kerangka game ini, dan sebagian warnanya disesuaikan.
