@@ -8,10 +8,16 @@ export function pasangKendali(inp, mulai) {
   s.onpointerdown = (e) => { id = e.pointerId; s.setPointerCapture(id); a0 = sudut(e); rot = put; mulai(); }; s.onpointermove = (e) => { if (e.pointerId !== id) return; const r = s.getBoundingClientRect(); let q = sudut(e) - a0; if (q > Math.PI) q -= 6.2832; if (q < -Math.PI) q += 6.2832; const geser = (e.clientX - r.left - r.width / 2) / (r.width / 2); a0 = sudut(e); rot = clamp(rot + q, -2, 2); put = clamp(rot * .75 + geser * .5, -2, 2); inp.jx = clamp(put / 1.15, -1, 1); d.style.transform = `rotate(${put}rad)`; };
   s.onpointerup = s.onpointercancel = () => { id = null; put = rot = 0; inp.jx = 0; d.style.transform = ''; };
   const tekan = (el, on, off) => { el.onpointerdown = (e) => { el.setPointerCapture(e.pointerId); el.classList.add('t'); mulai(); on(); }; el.onpointerup = el.onpointercancel = () => { el.classList.remove('t'); off(); }; };
-  tekan($('gas'), () => { inp.jy = 1; }, () => { inp.jy = 0; }); tekan($('rem'), () => { inp.rem = true; }, () => { inp.rem = false; inp.brake = false; inp.jy = 0; });
+  tekan($('gas'), () => { inp.jy = 1; }, () => { inp.jy = 0; }); tekan($('rem'), () => { inp.rem = true; }, () => { inp.rem = false; inp.brake = false; });
+}
+// analog saat berkendara: arah tuas = arah belok, jauhnya tarikan = gas, tarik ke bawah = rem lalu mundur
+export function analogKendara(inp, v) {
+  const m = Math.min(1, Math.hypot(inp.jx, inp.jy)), a = Math.atan2(inp.jx, inp.jy), s = Math.abs(a);
+  if (s > 2.2) { inp.x = clamp(inp.jx * .9, -1, 1); inp.y = -m; if (v.v > .6 && m > .85) inp.y = -1; return; }
+  const k = clamp((s - .06) / 1.2, 0, 1); inp.x = Math.sign(a) * k * Math.min(1, m * 1.15); inp.y = m * (1 - .38 * Math.min(1, s / 1.57));
 }
 // rem: mengerem dulu, mundur kalau sudah berhenti
-export function remPintar(inp, v) { if (!inp.rem || !v) return; if (v.v > .6) { inp.brake = true; inp.jy = 0; } else { inp.brake = false; inp.jy = -.6; } }
+export function remPintar(inp, v) { if (!inp.rem || !v) return; inp.brake = v.v > .3; if (!inp.brake) { inp.y = -.6; } }
 
 // ---------- petunjuk arah di dunia ----------
 export function petunjuk(scene) {

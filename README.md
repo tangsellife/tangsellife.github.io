@@ -75,5 +75,12 @@ Tingkat grafik (Hemat, Seimbang, Cantik) ada di layar awal dan menu Setelan. AO 
 | Model | Pembuat | Lisensi |
 |---|---|---|
 | [Poor Model] '09 Aznava 1.5 S ([Sketchfab](https://sketchfab.com/3d-models/poor-model-09-aznava-15-s-e592e92bc25c413db82597da46f9e947)) | untitled.vvti | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Indonesian LMPV 1 ([Sketchfab](https://sketchfab.com/3d-models/indonesian-lmpv-1-835fc6d910444b2db3627eeacb747ca1)) | Han66st | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MPV 2 ([Sketchfab](https://sketchfab.com/3d-models/mpv-2-eff0a2db0bcf46c59c5bfe1c8804083d)) | Han66st | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Updated] 2000 Toyota Kijang Krista ([Sketchfab](https://sketchfab.com/3d-models/updated-2000-toyota-kijang-krista-78ec7505556d4e0b82da4600d6220983)) | untitled.vvti | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 2011 - 13 Toyota Kijang Innova 2.0 G TGN40 ([Sketchfab](https://sketchfab.com/3d-models/2011-13-toyota-kijang-innova-20-g-tgn40-3069bcbb3ee843a0bd2aa148c7a43130)) | untitled.vvti | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Angkutan Kota (Angkot DKI) ([Sketchfab](https://sketchfab.com/3d-models/angkutan-kota-angkot-dki-a406663c6a5c4645bce05e4711ff0dbc)) | Cubic Studio 3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Vario PSX Style - Han66st ([Sketchfab](https://sketchfab.com/3d-models/vario-psx-style-han66st-6c67aa3f3c60455ba12780f442c65a81)) | Han66st | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Honda Supra x 125 ([Sketchfab](https://sketchfab.com/3d-models/honda-supra-x-125-6d61abb3aa3a4161bda31ef783111015)) | untitled.vvti | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-Model diubah: bagian digabung dan disederhanakan, logo dilepas, celah panel dan pelat nomor ditambahkan, cat diganti.
+Model diubah: bagian digabung dan disederhanakan, logo dilepas, tulisan angkot dan pelat nomor diganti, celah panel ditambahkan, cat bisa diganti.
