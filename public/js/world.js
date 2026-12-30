@@ -48,11 +48,13 @@ export const ROADS = [
   { id: 'gis', name: 'Jalan Masuk Sekolah', w: 3, pave: 1, k: 1, pts: L_('147,565 147,556 144,541 138.5,526 132.5,495 129,462') },
   { id: 'garden1', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[434, 455], [444, 454.5], [448.5, 449], [449, 440], [449, 431]] },
   { id: 'garden2', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[449, 431], [478, 431], [508, 431]] },
+  { id: 'garden3', name: 'The Garden III', w: 3, pave: 1, pts: [[508, 431], [513, 424.5], [513.5, 408], [506, 398.5], [480, 397.6], [452, 397.6]] },
+  { id: 'groove2', name: 'The Groove II', w: 3, pave: 1, pts: [[414, 430], [420.5, 441], [415, 461], [396.8, 477.4], [368.5, 494], [354, 488], [344, 470]] },
   { id: 'cl0', name: 'Ciater Jaya Residence', w: 3.6, pave: 1, pts: [[522, 287], [460, 287], [348, 287]] },
   { id: 'cl1', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 247], [348, 247], [348, 287]], sharp: 1 },
   { id: 'cl2', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 327], [348, 327], [348, 287]], sharp: 1 },
 ];
-GANG.forEach((g, i) => ROADS.push({ id: 'g' + i, name: g.name, w: 2.3, gang: 1, k: 1, pts: g.pts, komplek: /Simfoni|Groove/.test(g.name) })); // komplek: diisi serpongjaya.js
+GANG.forEach((g, i) => ROADS.push({ id: 'g' + i, name: g.name, w: g.name === 'The Groove' ? 3 : 2.3, gang: 1, k: 1, pts: g.pts, komplek: /Simfoni|Groove/.test(g.name) })); // komplek: diisi serpongjaya.js
 export const CL = { x: 268, z: 172 }; // geseran denah cluster
 for (const r of ROADS) {
   const c = r.sharp ? new THREE.CatmullRomCurve3(r.pts.flatMap((p, i) => { const o = []; const n = r.pts[i + 1]; o.push(V(...p)); if (n) for (let k = 1; k < 5; k++) o.push(V(lerp(p[0], n[0], k / 5), lerp(p[1], n[1], k / 5))); return o; }), false, 'catmullrom', 0)
@@ -388,7 +390,7 @@ export function buildWorld(scene, q) {
       const cc = new THREE.Color(color), ca = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) ca.set([cc.r, cc.g, cc.b], i); G.setAttribute('color', new THREE.BufferAttribute(ca, 3)); const m = new THREE.Mesh(G, M[mat]); m.receiveShadow = true; scene.add(m); };
     const oy = r.gang ? -.004 : .003 + LEBAR.indexOf(r) * .0006;
     const rapi = RAPI.has(r.id); if (!r.pave && r.w > 2.6 && !r.gang) { if (rapi) for (const q of [-1, 1]) mk(q * (r.w - .1), q * (r.w + 2.2), .006, 'paving', '#a89f92', 1); else for (const q of [-1, 1]) { mk(q * (r.w - .1), q * (r.w + 1.5), .007, 'concrete', '#8d8070', 1); mk(q * (r.w + 1.3), q * (r.w + (r.w > 3.6 ? 4.6 : 2.6)), .003, 'concrete', '#84735c', 1); } }
-    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' ? 'paving' : 'asphalt', r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.komplek ? '#5a5855' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
+    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' || r.name === 'The Groove' ? 'paving' : 'asphalt', r.id === 'groove2' ? '#ab9a80' : r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.name === 'The Groove' ? '#ab9a80' : r.komplek ? '#8a867d' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
     if (r.gang) { for (const q of [-1, 1]) mk(q * (r.w - .08), q * (r.w + .6), .002, 'concrete', '#86765a', 3); const D = (p, a) => { if (!LEBAR.some(o => o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w - .4))) B.frame(p.x, .0075, p.z).geo('asphalt', '#8a857b', CAKRAM, 0, 0, 0, a, 1, a); }; D(r.s[0], r.w); D(r.s[n - 1], r.w); }
     // marka pudar di jalan kampung yang di aslinya memang bergaris
     if (['jamat', 'puspitek'].includes(r.id)) { const J = r.id === 'jamat', e = J ? .22 : .5, w = J ? '#dcdcd6' : '#b9b7ae'; mk(r.w - e - .11, r.w - e, .018 + oy, 'mark', w, 2); mk(-r.w + e, -r.w + e + .11, .018 + oy, 'mark', w, 2); for (let d = 4; d < r.len - 4; d += J ? 5 : 6.4) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w + 2))) continue; B.frame(p.x, .012 + oy, p.z, Math.atan2(t.x, t.z)).box('mark', w, 0, 0, 0, .11, .01, J ? 2.5 : 2.1); } }

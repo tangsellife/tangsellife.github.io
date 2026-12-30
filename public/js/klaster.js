@@ -1,0 +1,66 @@
+// Isi klaster Serpong Jaya: The Groove dan The Garden. Bentuk rumah, warna, jalan, dan perlengkapannya mengikuti
+// rekaman warga serta foto udara; tanpa logo pengembang.
+import * as THREE from 'three';
+import { boxG, textSign } from './core.js';
+export function klaster(X, K, D) {
+  const { B, ROADS, reserve, bebas, rnd, tree, ac, pick, low, lampPost, HOUSES } = X, { parkir } = K, { mobil, semak } = D, Q = rnd(5519), T = (t, bg, fg, a, o) => textSign(t, bg, fg, a, o);
+  const TAUPE = '#80766b', KREM = '#d3c4a2', PUTIH = '#f2f2ee', KACA = '#2f4048', LIS = '#f7f7f4', GENTENG = '#4b5159';
+  const jalan = (id) => ROADS.find(r => r.id === id || r.name === id);
+  // telusuri satu sisi jalan; langkah sepanjang L, fn menerima bingkai yang menghadap jalan
+  const sisi = (r, s, off, L, a, b, fn) => { for (let d = a + L / 2, k = 0; d <= Math.min(b, r.len - 1) - L / 2 + .01; d += L, k++) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); let nx = -t.z * s, nz = t.x * s; fn(B.frame(p.x + nx * (r.w + off), 0, p.z + nz * (r.w + off), Math.atan2(-nx, -nz)), k, d); } };
+
+  const simpang = (x, z, r, c) => B.frame(x, 0, z).cyl('paving', c, 0, .005, 0, r, .012, 20);
+  for (const [x, z, r] of [[413.5, 430.5, 6], [344, 469.5, 5.5], [420, 424, 4.5], [430, 423, 4]]) simpang(x, z, r, '#ab9a80'); for (const [x, z, r] of [[508, 431, 5], [449, 431, 4.6]]) simpang(x, z, r, '#9b9287');
+
+  // ---------- perlengkapan jalan ----------
+  const jendela = (f, x, y, z, w, h, belah = 1) => { f.box('plain', LIS, x, y - h / 2 - .07, z, w + .16, h + .14, .08); f.quad('win', KACA, x, y, z + .05, w, h); if (belah) { f.box('plain', LIS, x, y - h / 2, z + .06, .06, h, .03); f.box('plain', LIS, x, y - h / 2 + h * .32, z + .06, w, .06, .03); } };
+  const gardu = (f, x, z) => { f.cbox('concrete', '#8f8c84', x, 0, z, 1.5, .55, .9); f.box('plain', '#2a62ae', x, .55, z, 1.3, .3, .72); f.box('plain', '#eef0ee', x, .85, z, 1.3, .95, .72); f.box('plain', '#d9dcdb', x, 1.8, z, 1.45, .07, .85); f.box('plain', '#c9cdcc', x, .9, z + .37, .02, .85, .01); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) f.cyl('plain', k % 2 ? '#1d1f21' : '#ecc12e', x + s * 1.05, k * .17, z + .5, .06, .17, 6); };
+  const tong = (f, x, z) => { f.box('concrete', '#a5a198', x, 0, z, .9, .1, .7); f.cyl('plain', '#6fa693', x, .1, z, .24, .8, 10, .92); f.cyl('plain', '#5b8f7e', x, .9, z, .27, .08, 10); };
+  const meter = (f, x, z) => { f.cbox('cat', '#e4e4df', x, 0, z, 1.05, 1.15, .4); f.box('cat', '#c9cbc7', x, 1.15, z, 1.2, .08, .55); for (const s of [-.25, .25]) f.box('plain', '#a9adad', x + s, .35, z + .21, .34, .48, .02); };
+  const pohonMuda = (f, x, z, s = .55) => { tree(...f.w(x, z), 0, s); for (const a of [0, 2.1, 4.2]) f.rod('wood', '#b59a63', [x + Math.cos(a) * .5, 0, z + Math.sin(a) * .5], [x, 1.35, z], .028, 4); };
+  const kerb = (f, L, z = 0) => { f.box('concrete', '#c6bda9', 0, 0, z, L, .15, .24); f.box('paving', '#b06f4c', 0, 0, z + .22, L, .035, .22); };
+  // carport: kanopi tipis bertumpu tiang silang
+  const kanopi = (f, x, c, w = 3) => { const y = 2.55; f.geo('metal', c, boxG, x, y + .28, .1, w + .3, .05, 4.2, -.07); for (let u = 0; u < 5; u++) f.geo('metal', c, boxG, x, y + .18, -1.8 + u * .95, w + .3, .07, .07, -.07); for (const s of [-1, 1]) { f.box('metal', c, x + s * (w / 2 + .08), y + .12, .1, .08, .14, 4.2); f.rod('metal', c, [x + s * w / 2, 0, .9], [x + s * w / 2, y + .1, -.3], .055, 5); f.rod('metal', c, [x + s * w / 2, 0, .9], [x + s * w / 2, y + .1, 2], .055, 5); } };
+  const kendaraan = (f, x) => { const u = Q(); if (u < .5) mobil(f, x, -.1, pick(['#eef0f0', '#1f2326', '#a9aeb0', '#8a2326', '#31496b', '#c9cccd'], Q), Math.PI); else if (u < .82) parkir(f, 1 + (Q() * 2.4 | 0), x - .7, .6, .85); };
+
+  // ---------- rumah The Groove: dua lantai menempel, dasar cokelat tua, kotak atas batu krem berjendela besar ----------
+  const rumahGroove = (f, k, o = {}) => { const w = 6.2, m = o.m || (k % 2 ? -1 : 1), jenis = o.j ?? [0, 0, 1, 0, 2, 1][k % 6], b = m * 1.25, c = -m * 1.85;
+    f.cbox('cat', TAUPE, 0, 0, -6.4, w, 3.15, 8.4); f.cbox('cat', jenis === 2 ? PUTIH : '#8a8177', 0, 3.15, -6.4, w, 3.35, 8.4); f.box('cat', PUTIH, 0, 6.36, -6.1, w + .5, .2, 9.6); f.hip(GENTENG, 0, 6.56, -6.1, w + .5, 1.55, 9.6);
+    // sirip putih pembatas antarrumah
+    f.box('cat', PUTIH, m * (w / 2 - .12), 0, -1.35, .24, 6.4, 1.9); f.box('cat', PUTIH, -m * (w / 2 - .12), 2.95, -1.35, .24, 3.45, 1.9);
+    // kotak atas menjorok
+    f.box('cat', jenis === 2 ? '#e4d9c0' : KREM, b, 2.95, -1.35, 3.3, 3.42, 1.9); for (let y = 0; y < 6; y++) f.box('plain', '#b8a884', b, 3.2 + y * .56, -.395, 3.3, .018, .012); if (!low) for (let y = 0; y < 6; y++) for (const u of [-1, 0, 1]) f.box('plain', '#b8a884', b + u * 1.1 + (y % 2 ? .28 : -.28), 3.2 + (y - 1) * .56 + .02, -.395, .016, .54, .012);
+    jendela(f, b, 4.75, -.4, jenis === 1 ? 1.2 : 2.35, 1.95); f.box('cat', PUTIH, b, 2.86, -1.35, 3.34, .1, 1.94);
+    if (jenis === 1) { f.box('cat', PUTIH, c, 3.05, -1.2, 2.3, 3.3, 1.6); for (let y = 3.3; y < 6.2; y += .36) f.box('plain', '#cfd2d0', c, y, -.395, 2.3, .03, .012); }
+    else { f.box('cat', PUTIH, c, 2.95, -1.35, 2.5, .34, 1.9); f.box('cat', PUTIH, c, 6.02, -1.35, 2.5, .34, 1.9); f.box('cat', '#5b544c', c, 3.3, -2.17, 2.3, 2.7, .04); jendela(f, c, 4.5, -2.12, 1.25, 2.2); for (const y of [3.42, 4.18]) f.box('metal', '#1a1c1e', c, y, -.5, 2.3, .045, .045); for (let u = -1.1; u <= 1.11; u += low ? .36 : .15) f.box('metal', '#1a1c1e', c + u, 3.42, -.5, .02, .78, .02); }
+    // lantai dasar
+    f.box('tile', '#4c423a', 0, 0, -1.5, w - .3, .18, 1.5); f.box('plain', LIS, m * .1, .18, -2.18, 1.12, 2.32, .06); f.box('cat', o.pintu || '#eceae2', m * .1, .18, -2.15, .92, 2.2, .06); f.cyl('metal', '#7d8488', m * .1 + .34, 1.1, -2.08, .025, .5, 5); jendela(f, m * 1.35, 1.45, -2.16, .8, 2.3); jendela(f, -m * 1.6, 1.7, -2.16, .95, 1.5, 0); f.box('emis', '#fff0cf', m * .1, 2.72, -1.2, .16, .05, .16);
+    // halaman: dua lajur beton, bak tanaman putih, rumput depan
+    f.box('concrete', '#b0a797', c + m * .15, 0, .2, 3.1, .055, 4); f.box('plain', '#857d70', c + m * .15, .056, .2, .025, .004, 4); f.box('plain', '#857d70', c + m * .15, .056, .6, 3.1, .004, .025); f.box('grass', '#6f9a3c', b + m * .25, 0, .45, 2.6, .12, 3.3); f.box('cat', LIS, b + m * .25, 0, 1.25, 2.7, .36, .14); f.box('cat', LIS, b - m * 1.05, 0, .2, .14, .36, 2.2); if (Q() < .7) semak(f, b + m * .8, .3, .35 + Q() * .3); if (Q() < .5) semak(f, b, .5, .35);
+    if (o.kosong) { f.box('plain', '#e8e4d6', b, 4.2, -.33, .9, .55, .02); f.sign(T('DIJUAL', '#e8e4d6', '#b3261e', 1.7), b, 4.48, -.31, .86, .5); } else { if (Q() < .68) kanopi(f, c + m * .1, pick(['#eef0ee', '#eef0ee', '#2c3033'], Q)); kendaraan(f, c + m * .1); if (Q() < .6) ac(f, c, 2.45, -1.1); }
+    if (o.ujung) for (const s of [].concat(o.ujung)) f.box('cat', '#737d88', s * (w / 2 + .05), 0, -6.4, .1, 6.45, 8.45);
+    if (k % 2 === 0) pohonMuda(f, b + m * .9, 1.7, .5 + Q() * .18); if (HOUSES) { const [x, z] = f.w(m * .1, .6); HOUSES.push({ x, z, ry: f.ry }); } reserve(f, -w / 2, w / 2, -10.6, 2.2); };
+  // rumah yang masih dibangun: bata merah bertulang beton, perancah bambu, tumpukan pasir dan bata
+  const rumahProyek = (f) => { const w = 6.2, bt = '#a6573c', bn = '#a9a59b'; f.cbox('plaster', bt, 0, 0, -6.4, w, 6.3, 8.2); for (const x of [-3.06, -1, 1.1, 3.06]) for (const z of [-2.24, -10.55]) f.box('concrete', bn, x, 0, z, .26, 6.6, .16); for (const y of [2.95, 6.2]) f.box('concrete', bn, 0, y, -6.4, w + .12, .3, 8.45); for (const s of [-1, 1]) for (const z of [-9, -6.8, -4.6]) f.box('concrete', bn, s * 3.12, 0, z, .06, 6.3, .2); for (const [x, y, a, h] of [[-1.9, 0, 1.4, 2.4], [.1, 0, 1.1, 2.5], [2.1, 0.7, 1.2, 1.5], [-1.6, 3.7, 1.7, 1.7], [1.5, 3.4, 2, 2.2]]) f.quad('plain', '#24211e', x, y + h / 2, -2.28, a, h);
+    if (!low) for (let y = .3; y < 6; y += .3) f.box('plain', '#8f4630', 0, y, -2.29, w, .02, .01); const bb = (p, q, r = .045) => f.rod('wood', pick(['#c4a262', '#b08e50'], Q), p, q, r, 5); for (let x = -3; x <= 3.1; x += 1.5) { bb([x, 0, -.9], [x + (Q() - .5) * .3, 6.9, -.95]); bb([x, 0, -1.9], [x, 6.6, -1.9]); } for (const y of [1.7, 3.3, 4.9]) { bb([-3.4, y, -.9], [3.5, y + .1, -.9]); bb([-3.4, y - .1, -1.9], [3.4, y, -1.9]); for (let x = -2.6; x < 3; x += 1.7) f.box('wood', '#b39763', x, y + .03, -1.4, 1.6, .05, .8); } bb([-3, .2, -.85], [0, 4.9, -.85]); bb([3, .2, -.85], [0, 4.9, -.85]);
+    f.geo('grass', '#b7aa92', new THREE.SphereGeometry(1, 12, 6, 0, 6.3, 0, 1.57), -1.6, 0, 1, 1.7, .95, 1.2); for (let k = 0; k < (low ? 16 : 46); k++) { const e = Q(), a = Q() * 6.28; f.geo('plaster', pick(['#b25c3e', '#9c4a30', '#c4704f'], Q), boxG, 1.7 + Math.cos(a) * (1 - e) * 1.1, .06 + e * .7, .9 + Math.sin(a) * (1 - e) * .8, .24, .1, .12, Q(), Q() * 3, 0); } f.cyl('plain', '#2f6fb0', -3, 0, -.2, .3, .85, 10); f.geo('fabric', '#2a5fc0', boxG, -2.4, 2.3, .1, 2, .03, 1.7, .2); f.box('grass', '#9a5b3c', 0, 0, .6, w, .05, 3.8); reserve(f, -w / 2, w / 2, -10.6, 2.2); };
+  // sisi pembatas klaster: kerb, rumput, pinus muda, tembok panel beton
+  const pembatas = (f, L, k) => { kerb(f, L, .1); f.box('grass', '#7a9a48', 0, 0, -1.4, L, .11, 2.8); for (let y = 0; y < 5; y++) f.box('concrete', y % 2 ? '#c4c2b9' : '#cdcbc2', 0, y * .44, -2.95, L, .43, .1); f.cbox('concrete', '#b1aea4', -L / 2, 0, -2.95, .22, 2.35, .22); f.col(0, -2.95, L, .2, 2.2); if (k % 3 === 0) tree(...f.w(Q() - .5, -1.5), 6, .75 + Q() * .3); else if (k % 3 === 1) pohonMuda(f, Q() - .5, -1.3, .62); else if (Q() < .5) semak(f, Q(), -2, .6); reserve(f, -L / 2, L / 2, -3.3, .2); };
+
+  // ========== THE GROOVE ==========
+  const barisGroove = (r, s, a, b, proyek = []) => { const L = 6.25; let n = 0, akhir = null; const F = []; sisi(r, s, 2.6, L, a, b, (f, k, d) => { if (bebas(f, -2.9, 2.9, -10.4, -.6)) F.push([f, k, d]); }); F.forEach(([f, k], i) => { const pr = proyek.includes(i); if (pr) return rumahProyek(f); const kiri = F[i - 1]?.[1] === k - 1 && !proyek.includes(i - 1), kanan = F[i + 1]?.[1] === k + 1 && !proyek.includes(i + 1), u = []; if (!kiri) u.push(-s); if (!kanan) u.push(s); rumahGroove(f, i + n, { ujung: u, kosong: i % 11 === 7 }); });
+    sisi(r, s, .35, L, a, b, (f, k) => { if (bebas(f, -2.9, 2.9, -.2, -.1) || F.some(q => q[1] === k)) { kerb(f, L, 0); if (k % 4 === 1) gardu(f, -2.2, -1.1); if (k % 3 === 2) tong(f, 2.5, -.8); } if (k % 5 === 2) { const [x, z] = f.w(3, -.6); lampPost(x, z, f.ry, 6.4); } }); };
+  { const g = jalan('The Groove'), g2 = jalan('groove2'), dekat = (x, z) => { let b = 0, m = 1e9; g.s.forEach((p, i) => { const d = Math.hypot(p.x - x, p.z - z); if (d < m) { m = d; b = i; } }); let L = 0; for (let i = 1; i <= b; i++) L += Math.hypot(g.s[i].x - g.s[i - 1].x, g.s[i].z - g.s[i - 1].z); return L; };
+    // sisi tenggara (arah jalan ke barat daya): s yang normalnya menunjuk ke +z
+    const t0 = g.curve.getTangentAt(.35), S = t0.x > 0 ? 1 : -1; barisGroove(g, S, 26, dekat(344, 469) - 5, [6]); barisGroove(g, S, dekat(344, 469) + 6, g.len - 6, [5, 6]);
+    barisGroove(g, -S, dekat(335, 474), g.len - 6, [3]); sisi(g, -S, .3, 4.2, 14, dekat(335, 474) - 2, (f, k) => { if (bebas(f, -1.9, 1.9, -3.1, -.4)) pembatas(f, 4.2, k); if (k % 6 === 3) { const [x, z] = f.w(0, -.7); lampPost(x, z, f.ry, 6.4); } });
+    barisGroove(g2, 1, 12, g2.len - 14, [4]); barisGroove(g2, -1, 12, g2.len - 14, [9]);
+    // gapura masuk: atap datar panjang di atas dua pilar abu, pagar dorong hitam, papan huruf logam
+    { const p = g.curve.getPointAt(9 / g.len), t = g.curve.getTangentAt(9 / g.len), f = B.frame(p.x, 0, p.z, Math.atan2(-t.x, -t.z)); for (const x of [-4.6, 4.9]) f.cbox('concrete', '#54585d', x, 0, 0, .85, 4.7, 1.5); f.geo('concrete', '#c9c6bd', boxG, .3, 4.85, 0, 13.6, .42, 3.2, 0, 0, -.035); f.geo('concrete', '#8f8d86', boxG, .3, 4.6, 0, 13.2, .1, 2.8, 0, 0, -.035); f.cbox('cat', '#e9e7e0', 6.5, 0, -.4, 2, 2.6, 2.2); f.quad('win', KACA, 6.5, 1.6, .72, 1.5, 1); f.box('cat', '#54585d', 6.5, 2.6, -.4, 2.3, .16, 2.5); for (let x = -4.1; x < -1.3; x += .2) f.box('metal', '#17191b', x - .1, .08, -1.1, .03, 1.75, .03); for (const y of [.12, 1, 1.8]) f.box('metal', '#17191b', -2.8, y, -1.1, 3, .06, .05); f.box('emis', '#fff2d4', .3, 4.5, 0, 9, .04, .2); }
+  }
+
+  // ========== THE GARDEN ==========
+  // jalan ketiga: rumah menghadap utara, seberangnya tembok pembatas; pohon peneduh dan kotak meter di tepi jalan
+  const rumahKebun = X.rumahGarden; { const g3 = jalan('garden3'), g2 = jalan('garden2'); for (const s of [1, -1]) sisi(g3, s, 2.2, 7.15, 30, g3.len - 3, (f, k) => { const [, z] = f.w(0, -5); if (z > f.w(0, 0)[1]) { if (bebas(f, -3.3, 3.3, -10.6, -.6)) rumahKebun(f, k + 3); } }); for (const s of [1, -1]) sisi(g3, s, .3, 4.2, 4, g3.len - 2, (f, k) => { const [, z] = f.w(0, -5); if (z < f.w(0, 0)[1] - 1 && bebas(f, -1.9, 1.9, -3.1, -.4)) pembatas(f, 4.2, k); });
+    for (const r of [g2, g3]) for (const s of [1, -1]) sisi(r, s, .3, 7.15, r === g3 ? 30 : 7.43, r.len - 6, (f, k) => { if (r === g3 && f.w(0, -5)[1] < f.w(0, 0)[1]) return; f.box('concrete', '#bdb7aa', 0, 0, .05, 7.1, .13, .2); if (k % 2 === 0) { f.box('grass', '#6f9a3c', 3.2, 0, -.75, 1.5, .1, 1.3); const [x, z] = f.w(3.2, -.7); tree(x, z, 0, .8 + Q() * .2); } else meter(f, 3.5, -.6); if (k % 4 === 1) { const [x, z] = f.w(-3.3, -.4); lampPost(x, z, f.ry, 6); } }); }
+}
