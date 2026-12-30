@@ -48,8 +48,14 @@ const KIND = {
     float cr=abs(vnoise(P*.8+fbm(P*2.)*1.4)-.5);C*=mix(.55,1.,smoothstep(.0,.018,cr));
     H=g2*.35;R+=.1*(g-.5);
     C*=vec3(1.05,1.,.93);C*=1.-.13*smoothstep(.55,.7,vnoise(vec3(P.x*.05,0.,P.z*.05)+7.));float tr=vnoise(vec3(P.x*.9+P.z*.9,1.,(P.x-P.z)*.03));C*=1.-.1*smoothstep(.6,.8,tr);puddle=smoothstep(.52,.66,vnoise(P*.22+9.))*uWet;`,
-  paving: `vec2 q=vWP.xz*vec2(5.,10.);q.x+=.5*mod(floor(q.y),2.);vec2 c=floor(q),e=abs(fract(q)-.5);
-    float jh=smoothstep(26.,7.,length(vWP-cameraPosition));float edge=mix(1.,smoothstep(.5,.4,max(e.x,e.y+.0)),jh);C*=mix(.7,1.,edge)*(1.-.09*(1.-jh))*(.84+.24*h13(vec3(c,3.))*jh+.12*(1.-jh))*(.72+.45*fbm(P*.35));C*=1.-.16*smoothstep(.52,.66,vnoise(P*.21+3.));H=edge*1.6+vnoise(P*30.)*.4;
+  // bata beton pola tulang ikan 10x20 cm; plaza gerbang Serpong Jaya bermotif kipas dua warna
+  paving: `vec2 q=vWP.xz*10.,ci=floor(q);float aa=max(length(dFdx(q)),length(dFdy(q))),m=mod(ci.x-ci.y,4.);vec2 bc,hs;
+    if(m<1.5){bc=ci+vec2(1.-m,.5);hs=vec2(1.,.5);}else{bc=ci+vec2(.5,m-2.);hs=vec2(.5,1.);}
+    vec2 ed=hs-abs(q-bc);float dj=min(ed.x,ed.y),jr=1.-smoothstep(.035,.035+max(.07,aa*.9),dj);jr=mix(jr,.16,smoothstep(.35,1.1,aa));float jd=1.-smoothstep(.3,1.3,aa);
+    float bt=mix(.5,h13(vec3(bc*2.,3.)),jd);C*=(.9+.2*bt)*(.78+.36*fbm(P*.35));C=mix(C,C*vec3(1.08,.97,.88),step(.72,bt)*jd*.6);
+    if(vWP.z>551.5&&vWP.z<567.&&vWP.x>449.&&vWP.x<480.&&vWP.y<.06){vec2 k=vWP.xz/1.7;float ro=9.;for(int i=0;i<3;i++){float ky=floor(k.y*2.+1.)-float(i);vec2 kc=vec2(floor(k.x+.5*mod(ky,2.))+.5-.5*mod(ky,2.),ky*.5);float rr=length(k-kc);if(rr<.52&&ro>8.)ro=rr;}
+      C*=mix(1.13,.74,smoothstep(.31,.34,ro));}
+    C*=1.-.34*jr;C*=1.-.12*smoothstep(.52,.66,vnoise(P*.21+3.));float tb=vnoise(vec3(P.x*.7,1.,P.z*.7));C*=1.-.1*smoothstep(.55,.8,tb);H=(1.-jr)*jd*.5+vnoise(P*30.)*.25*jd;
     puddle=smoothstep(.6,.72,vnoise(P*.25+2.))*uWet*.8;`,
   concrete: `float n=fbm(P*1.1);C*=.78+.4*n;H=vnoise(P*18.)*.6+n;R+=.1*(n-.5);puddle=smoothstep(.6,.7,vnoise(P*.3))*uWet*.6;`,
   roof: `float u=abs(vWN.x)>abs(vWN.z)?vWP.z:vWP.x;float row=vWP.y*5.5;vec2 c=vec2(floor(u*3.6+.5*mod(floor(row),2.)),floor(row));
@@ -78,7 +84,7 @@ const KIND = {
   emis: `H=0.;`,
 };
 // jenis → [lapisan foto, skala per meter, kekuatan warna, kekuatan normal, kekuatan roughness]
-const FOTO = { asphalt: [0, 1.7, .5, .6, .4], concrete: [1, .3, .8, .7, .35], plaster: [2, .34, .42, .5, .3], wood: [6, .5, .85, .6, .3], bark: [3, .7, .85, 1, .3], grass: [4, .5, .62, .8, .3], roof: [5, .6, .9, .8, .3], paving: [1, .37, .6, .5, .3], tile: [7, .42, .55, .5, .3] };
+const FOTO = { asphalt: [0, 1.7, .5, .6, .4], concrete: [1, .3, .8, .7, .35], plaster: [2, .34, .42, .5, .3], wood: [6, .5, .85, .6, .3], bark: [3, .7, .85, 1, .3], grass: [4, .5, .62, .8, .3], roof: [5, .6, .9, .8, .3], paving: [1, .37, .35, .25, .3], tile: [7, .42, .55, .5, .3] };
 const SSR = /* glsl */`
 vec4 ssr(vec3 P,vec3 N){vec3 R=normalize(reflect(normalize(P),N));if(R.z>.35)return vec4(0.);float t=.25,st=.22,pt=0.;for(int i=0;i<26;i++){vec3 q=P+R*t;vec4 c=uProj*vec4(q,1.);if(c.w<=0.)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float z=texture2D(uPrev,u).a;float d=-q.z-z;if(d>0.&&d<st*2.2+.25){float a=pt,b=t;for(int k=0;k<4;k++){float m=(a+b)*.5;vec3 e=P+R*m;vec4 ce=uProj*vec4(e,1.);u=ce.xy/ce.w*.5+.5;if(-e.z>texture2D(uPrev,u).a)b=m;else a=m;}
 vec2 ed=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);return vec4(min(texture2D(uPrev,u).rgb,vec3(6.)),ed.x*ed.y*(1.-float(i)/30.));}pt=t;t+=st;st*=1.22;}return vec4(0.);}`;
@@ -138,7 +144,7 @@ const std = (p) => new THREE.MeshStandardMaterial({ vertexColors: true, ...p });
 export const M = {
   plaster: enhance(std({ roughness: .92 }), 'plaster', { bump: .012 }),
   asphalt: enhance(std({ roughness: .93, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'asphalt', { bump: .012 }),
-  paving: enhance(std({ roughness: .88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'paving', { bump: .012 }),
+  paving: enhance(std({ roughness: .88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'paving', { bump: .006 }),
   concrete: enhance(std({ roughness: .88 }), 'concrete', { bump: .01 }),
   mark: enhance(std({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 'plain', { bump: 0 }),
   roof: enhance(std({ roughness: .78 }), 'roof', { bump: .02 }),
@@ -165,7 +171,7 @@ M.sign = null; // diisi atlas papan nama
 const AT = 4096, AH = 4096; const cv = document.createElement('canvas'); cv.width = AT; cv.height = AH; const cx = cv.getContext('2d');
 const rak = []; let rakY = 0; const cache = new Map();
 export const atlasTex = new THREE.CanvasTexture(cv); atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 8;
-M.sign = new THREE.MeshStandardMaterial({ map: atlasTex, emissiveMap: atlasTex, emissive: 0xffffff, emissiveIntensity: .15, roughness: .55 });
+M.sign = new THREE.MeshStandardMaterial({ map: atlasTex, emissiveMap: atlasTex, emissive: 0xffffff, emissiveIntensity: .15, roughness: .55, alphaTest: .4 });
 export const FONT = '"Plus Jakarta Sans",system-ui,sans-serif';
 export function signUV(key, w, h, draw) {
   if (cache.has(key)) return cache.get(key);
@@ -186,11 +192,11 @@ export function signUV(key, w, h, draw) {
 export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {}) {
   lines = [].concat(lines); const h = Math.round((o.h || 128) * .58), w = Math.round(h * aspect);
   return signUV(lines.join('|') + bg + fg + aspect, w, h, (c) => {
-    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    if (bg !== 'polos') { c.fillStyle = bg; c.fillRect(0, 0, w, h); }
     if (o.stripe) { c.fillStyle = o.stripe; c.fillRect(0, h * .84, w, h * .16); }
     if (o.border) { c.strokeStyle = fg; c.lineWidth = h * .04; c.strokeRect(h * .05, h * .05, w - h * .1, h - h * .1); }
     c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; const H = o.stripe ? h * .84 : h;
-    lines.forEach((t, i) => { let fs = (i ? .62 : 1) * H / (lines.length + .35) * .86; do { c.font = `800 ${fs}px ${FONT}`; fs *= .94; } while (c.measureText(t).width > w * .9);
+    lines.forEach((t, i) => { let fs = (i ? .62 : 1) * H / (lines.length + .35) * .86; do { c.font = `${o.gaya || '800'} ${fs}px ${o.huruf || FONT}`; fs *= .94; } while (c.measureText(t).width > w * .9);
       c.fillText(t, w / 2, H * (i + .5) / lines.length + (lines.length > 1 ? (i ? -H * .03 : H * .03) : 0)); });
   });
 }

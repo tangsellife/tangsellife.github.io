@@ -231,12 +231,13 @@ function mart(f) { // minimarket "Betamart"
 
 // ---------- pohon ----------
 const TREES = []; // {x,z,k,s,r}
-const tree = (x, z, k, s = 1) => { TREES.push({ x, z, k, s, r: R() * 6.28 }); };
+const tree = (x, z, k, s = 1, y = 0) => { TREES.push({ x, z, k, s, y, r: R() * 6.28 }); };
 function leafTex(kind) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const r = rnd(kind + 3);
   if (kind === 1 || kind === 2) { // pelepah (kelapa / pisang)
     g.fillStyle = '#fff'; g.beginPath(); if (kind === 2) { g.ellipse(128, 128, 122, 44, 0, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 16; i++) { g.beginPath(); const x = 20 + i * 14; const s = i % 2 ? 1 : -1; g.moveTo(x, 128 + s * 50); g.lineTo(x + 5, 128 + s * (14 + r() * 18)); g.lineTo(x + 9, 128 + s * 50); g.fill(); } g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ddd'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 128); g.lineTo(250, 128); g.stroke(); }
     else { g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 128); g.lineTo(250, 128); g.stroke(); g.lineWidth = 5; for (let i = 0; i < 38; i++) { const x = 8 + i * 6.4, l = 78 * Math.sin(Math.min(1, (i + 6) / 24) * 1.57) * (1 - Math.max(0, i - 26) / 18); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 26, 128 + s * l); g.stroke(); } } }
+  } else if (kind === 5) { for (let i = 0; i < 15; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 84; g.save(); g.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); g.rotate(r() * 6.28); for (let k = -6; k <= 6; k++) for (const s of [-1, 1]) { const v = 175 + r() * 80 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(k * 7, s * 9, 3.6, 9.5, s * .35, 0, 7); g.fill(); } g.restore(); }
   } else for (let i = 0; i < 150; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, s = 9 + r() * 9; g.save(); g.translate(x, y); g.rotate(r() * 6.28); const v = 170 + r() * 85 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(0, 0, s, s * .45, 0, 0, 7); g.fill(); g.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
@@ -258,11 +259,16 @@ function treeKinds() {
   const ban = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 * 1.6, t = .9 - i * .13; ban.push({ p: P(0, 2.1, 0), e: new THREE.Euler(1.25, a, t, 'YZX'), s: 2.4, h: 1.05, ox: .5, c: P(0, 1, 0), sh: 1 }); }
   out.push({ tex: 2, col: '#7f9640', trunk: merge([tubeTo(P(0, -.1, 0), P(0, 2.2, 0), .16, .1)]), leaf: cards(ban), tc: '#7f8a4a' }); // pisang
   out.push({ tex: 0, col: '#638138', trunk: merge([tubeTo(P(0, -.1, 0), P(0, .4, 0), .06, .05)]), leaf: crown([[0, .6, 0, .75, .55]], 22, .75) }); // semak
+  // trembesi boulevard: batang ramping bercabang rendah, tajuk payung tipis melengkung di atas jalan
+  { const T3 = [], bl = []; T3.push(tubeTo(P(0, -.2, 0), P(.12, 2.1, .05), .2, .16)); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28 + r() * .5, t = P(.12, 1.9 + r() * .5, .05), m = P(Math.cos(a) * 1.1, 4 + r() * .5, Math.sin(a) * 1.1), e = P(Math.cos(a + .2) * (2.6 + r()), 6 + r() * .6, Math.sin(a + .2) * (2.6 + r())); T3.push(tubeTo(t, m, .12, .08), tubeTo(m, e, .08, .035)); for (const da of [-.5, .55]) { const z = P(Math.cos(a + da) * 3.1, 6.1 + r() * .7, Math.sin(a + da) * 3.1); T3.push(tubeTo(m, z, .05, .025)); bl.push([z.x, z.y + .2, z.z, 1.5, .42]); } bl.push([e.x * 1.25, e.y + .15, e.z * 1.25, 1.6, .4]); } bl.push([0, 6.9, 0, 2.2, .5]);
+    out.push({ tex: 3, col: '#93a94c', tc: '#8a7a66', trunk: merge(T3), leaf: crown(bl, low3 ? 7 : 12, 1.7) }); }
+  { const cb = []; for (let k = 0; k < 9; k++) { const e = k / 9; cb.push([0, 1.1 + e * 6.6, 0, 1.55 * (1 - e * .86), .34]); } out.push({ tex: 3, col: '#5f7f45', trunk: merge([tubeTo(P(0, -.1, 0), P(0, 7.4, 0), .13, .04)]), leaf: crown(cb, low3 ? 6 : 10, 1.15) }); } // cemara
   return out;
 }
+let low3 = false;
 export const leafMats = [];
 function plantTrees(scene, low) {
-  const tex = [leafTex(0), leafTex(1), leafTex(2)], bark = enhance(new THREE.MeshStandardMaterial({ color: '#6d5a45', roughness: .95, vertexColors: true }), 'bark', { bump: 0 });
+  low3 = low; const tex = [leafTex(0), leafTex(1), leafTex(2), leafTex(5)], bark = enhance(new THREE.MeshStandardMaterial({ color: '#6d5a45', roughness: .95, vertexColors: true }), 'bark', { bump: 0 });
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const sway = `float swy=sin(uTime*1.3+position.x*2.+position.z*1.7)*.05*clamp(position.y*.3,0.,1.);transformed.x+=swy;transformed.z+=swy*.6;transformed.y+=sin(uTime*2.1+position.x*5.)*.015;`;
   treeKinds().forEach((k, ki) => {
@@ -271,7 +277,7 @@ function plantTrees(scene, low) {
     const tm = k.tc ? enhance(new THREE.MeshStandardMaterial({ color: k.tc, roughness: .9, vertexColors: true }), 'bark', { bump: 0 }) : bark; const c = new THREE.Color();
     for (const l of cells.values()) {
       const a = new THREE.InstancedMesh(k.trunk, tm, l.length), b = new THREE.InstancedMesh(k.leaf, lm, l.length);
-      l.forEach((t, i) => { m4.compose(new THREE.Vector3(t.x, terrainH(t.x, t.z), t.z), q.setFromAxisAngle(up, t.r), new THREE.Vector3(t.s, t.s, t.s)); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4); b.setColorAt(i, c.setHSL(.24 + Math.sin(t.x) * .03, .1, .82 + Math.cos(t.z) * .13)); });
+      l.forEach((t, i) => { m4.compose(new THREE.Vector3(t.x, terrainH(t.x, t.z) + t.y, t.z), q.setFromAxisAngle(up, t.r), new THREE.Vector3(t.s, t.s, t.s)); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4); b.setColorAt(i, c.setHSL(.24 + Math.sin(t.x) * .03, .1, .82 + Math.cos(t.z) * .13)); });
       a.castShadow = b.castShadow = true; a.receiveShadow = b.receiveShadow = true; b.userData.noAO = true; a.computeBoundingSphere(); b.computeBoundingSphere(); scene.add(a, b);
     }
   });
