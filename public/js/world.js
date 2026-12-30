@@ -44,17 +44,26 @@ export const ROADS = [
   { id: 'serpongjaya', name: 'Jl. Serpong Jaya', w: 5, k: 1, pts: L_('464,569 464,557 463,512 446,478 432,445 432,410 433,387') },
   { id: 'babakan', name: 'Jl. AMD Babakan Pocis', w: 3.4, k: 1, pts: L_('519,571 539,659 549,737 539,827 548,886') },
   { id: 'kelapadua', name: 'Gg. Kelapa Dua', w: 3, k: 1, pts: L_('384,569 387,640 382,707 404,756') },
-  { id: 'damai', name: 'Jl. Damai', w: 2.8, k: 1, pts: L_('338,567 335,539 334,526 335,507') },
+  { id: 'damai', name: 'Jl. Damai', w: 2.8, k: 1, pts: L_('338,567 335,551 334.5,541') },
   { id: 'gis', name: 'Jalan Masuk Sekolah', w: 3, pave: 1, k: 1, pts: L_('147,565 147,556 144,541 138.5,526 132.5,495 129,462') },
   { id: 'garden1', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[434, 455], [444, 454.5], [448.5, 449], [449, 440], [449, 431]] },
   { id: 'garden2', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[449, 431], [478, 431], [508, 431]] },
   { id: 'garden3', name: 'The Garden III', w: 3, pave: 1, pts: [[508, 431], [513, 424.5], [513.5, 408], [506, 398.5], [480, 397.6], [452, 397.6]] },
-  { id: 'groove2', name: 'The Groove II', w: 3, pave: 1, pts: [[414, 430], [420.5, 441], [415, 461], [396.8, 477.4], [368.5, 494], [354, 488], [344, 470]] },
+  // The Groove menurut foto udara: jalan utama di tepi barat laut, jalan belakang sejajar, tiga jalan tembus, blok G di seberang tembok, lingkaran blok M di ujung
+  { id: 'groove1', name: 'The Groove', w: 3, pave: 1, k: 1, pts: L_('431.5,423 421,423.6 412,428 400,432 388,439 376,446 364,452 352,459 340,465.5 331,471.5 324,479 318,488.5 312,499 306,510 301.5,519 300,529') },
+  { id: 'groove2', name: 'The Groove II', w: 3, pave: 1, pts: L_('411,428.5 407.5,437 408,448 405.5,457.5 402,463.7 391.5,469.8') },
+  { id: 'groove3', name: 'The Groove III', w: 3, pave: 1, pts: L_('391.5,469.8 377.5,477 365.9,483.8 354.5,489.9 347.5,495 342.4,503.1 336.7,513.1 329,523.5 316,528.5 300,529') },
+  { id: 'groovet1', name: 'The Groove II', w: 3, pave: 1, pts: L_('379,444.3 385,457 391.5,469.8') },
+  { id: 'groovet2', name: 'The Groove III', w: 3, pave: 1, pts: L_('354,457.8 361,470 367.8,482.7') },
+  { id: 'groovet3', name: 'The Groove', w: 3, pave: 1, pts: L_('331,471.5 339,483 347.5,495') },
+  { id: 'groovem', name: 'The Groove', w: 3, pave: 1, pts: L_('304,514 298,504 286,499.5 273,501 266.5,509 266,520 272,528 286,530 300,529') },
+  { id: 'grooveg', name: 'The Groove G', w: 3, pave: 1, pts: L_('341,465 340.5,452.5 331,455.5 323.5,449.5 325.5,441 334,436.5 341,443.5 340.5,452.5') },
+  { id: 'grooveg2', name: 'The Groove G', w: 3, pave: 1, pts: L_('341,443.5 352,440 366,432.5') },
   { id: 'cl0', name: 'Ciater Jaya Residence', w: 3.6, pave: 1, pts: [[522, 287], [460, 287], [348, 287]] },
   { id: 'cl1', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 247], [348, 247], [348, 287]], sharp: 1 },
   { id: 'cl2', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 327], [348, 327], [348, 287]], sharp: 1 },
 ];
-GANG.forEach((g, i) => ROADS.push({ id: 'g' + i, name: g.name, w: g.name === 'The Groove' ? 3 : 2.3, gang: 1, k: 1, pts: g.pts, komplek: /Simfoni|Groove/.test(g.name) })); // komplek: diisi serpongjaya.js
+GANG.forEach((g, i) => [3, 4, 47, 58].includes(i) || ROADS.push({ id: 'g' + i, name: g.name, w: 2.3, gang: 1, k: 1, pts: g.pts, komplek: /Simfoni/.test(g.name) })); // komplek: diisi serpongjaya.js
 export const CL = { x: 268, z: 172 }; // geseran denah cluster
 for (const r of ROADS) {
   const c = r.sharp ? new THREE.CatmullRomCurve3(r.pts.flatMap((p, i) => { const o = []; const n = r.pts[i + 1]; o.push(V(...p)); if (n) for (let k = 1; k < 5; k++) o.push(V(lerp(p[0], n[0], k / 5), lerp(p[1], n[1], k / 5))); return o; }), false, 'catmullrom', 0)
@@ -132,7 +141,7 @@ function window_(f, x, y, z, w, h, ry = 0, frame = '#f1efe9') {
 function door(f, x, y, z, w = .95, h = 2.1, c = '#6b4226', ry = 0) { const g = f.sub(x, y, z, ry); g.box('plain', '#e8e4da', 0, 0, 0, w + .16, h + .1, .1); g.box('wood', c, 0, 0, .04, w, h, .08); g.sph('metal', '#c9b37a', w * .36, 1, .11, .04); }
 function ac(f, x, y, z, ry = 0) { const g = f.sub(x, y, z, ry); g.box('plain', '#e9ecec', 0, 0, .18, .8, .55, .32); g.cyl('plain', '#5a6062', 0, .27, .35, .2, .02, 9); g.geo('plain', '#6b7275', new THREE.CylinderGeometry(.2, .2, .02, 9), -.08, .28, .345, 1, 1, 1, Math.PI / 2); }
 function toren(f, x, y, z) { for (const [a, b] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]) f.cyl('metal', '#7a7f82', x + a, y, z + b, .05, 1.2, 4); f.box('concrete', '#aaa', x, y + 1.2, z, 1.3, .08, 1.3); f.cyl('plain', '#e58b2b', x, y + 1.28, z, .55, 1.2, 11); f.cyl('plain', '#d67a1c', x, y + 2.48, z, .55, .22, 11, .35); }
-function lampPost(x, z, ry, h = 6.5) { const f = B.frame(x, 0, z, ry); f.cyl('metal', '#6d7478', 0, 0, 0, .09, h, 8, .7); f.rod('metal', '#6d7478', [0, h, 0], [0, h + .35, 1.6], .05); f.box('metal', '#4b5053', 0, h + .27, 1.8, .24, .1, .6); f.box('emis', '#ffd9a0', 0, h + .24, 1.8, .18, .04, .5); const [a, b] = f.w(0, 1.8); LAMPS.push({ x: a, y: h, z: b }); f.col(0, 0, .2, .2, h); }
+function lampPost(x, z, ry, h = 6.5, polos) { const f = B.frame(x, 0, z, ry); if (polos) { const [a, b] = f.w(0, 1.8); LAMPS.push({ x: a, y: h, z: b }); f.col(0, 0, .2, .2, h); return; } f.cyl('metal', '#6d7478', 0, 0, 0, .09, h, 8, .7); f.rod('metal', '#6d7478', [0, h, 0], [0, h + .35, 1.6], .05); f.box('metal', '#4b5053', 0, h + .27, 1.8, .24, .1, .6); f.box('emis', '#ffd9a0', 0, h + .24, 1.8, .18, .04, .5); const [a, b] = f.w(0, 1.8); LAMPS.push({ x: a, y: h, z: b }); f.col(0, 0, .2, .2, h); }
 
 export const STAF = []; // orang yang menetap di satu titik (satpam, tukang, warga ngobrol)
 export const HOUSES = []; export const CLHOUSE = []; // rumah cluster untuk pemain online
@@ -395,7 +404,7 @@ export function buildWorld(scene, q) {
       const cc = new THREE.Color(color), ca = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) ca.set([cc.r, cc.g, cc.b], i); G.setAttribute('color', new THREE.BufferAttribute(ca, 3)); const m = new THREE.Mesh(G, M[mat]); m.receiveShadow = true; scene.add(m); };
     const oy = r.gang ? -.004 : .003 + LEBAR.indexOf(r) * .0006;
     const rapi = RAPI.has(r.id); if (!r.pave && r.w > 2.6 && !r.gang) { if (rapi) for (const q of [-1, 1]) mk(q * (r.w - .1), q * (r.w + 2.2), .006, 'paving', '#a89f92', 1); else for (const q of [-1, 1]) { mk(q * (r.w - .1), q * (r.w + 1.5), .007, 'concrete', '#8d8070', 1); mk(q * (r.w + 1.3), q * (r.w + (r.w > 3.6 ? 4.6 : 2.6)), .003, 'concrete', '#84735c', 1); } }
-    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' || r.name === 'The Groove' ? 'paving' : 'asphalt', r.id === 'groove2' ? '#ab9a80' : r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.name === 'The Groove' ? '#ab9a80' : r.komplek ? '#8a867d' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
+    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' ? 'paving' : 'asphalt', r.id.startsWith('groove') ? '#a08d7b' : r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.komplek ? '#8a867d' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
     if (r.gang) { for (const q of [-1, 1]) mk(q * (r.w - .08), q * (r.w + .6), .002, 'concrete', '#86765a', 3); const D = (p, a) => { if (!LEBAR.some(o => o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w - .4))) B.frame(p.x, .0075, p.z).geo('asphalt', '#8a857b', CAKRAM, 0, 0, 0, a, 1, a); }; D(r.s[0], r.w); D(r.s[n - 1], r.w); }
     // marka pudar di jalan kampung yang di aslinya memang bergaris
     if (['jamat', 'puspitek'].includes(r.id)) { const J = r.id === 'jamat', e = J ? .22 : .5, w = J ? '#dcdcd6' : '#b9b7ae'; mk(r.w - e - .11, r.w - e, .018 + oy, 'mark', w, 2); mk(-r.w + e, -r.w + e + .11, .018 + oy, 'mark', w, 2); for (let d = 4; d < r.len - 4; d += J ? 5 : 6.4) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w + 2))) continue; B.frame(p.x, .012 + oy, p.z, Math.atan2(t.x, t.z)).box('mark', w, 0, 0, 0, .11, .01, J ? 2.5 : 2.1); } }
