@@ -61,6 +61,7 @@ export const ROADS = [
   { id: 'grooveg2', name: 'The Groove G', w: 3, pave: 1, pts: L_('341,443.5 352,440 366,432.5') },
   // terusan Jl. Serpong Jaya ke utara: masjid, The Terrace di barat, The Height di timur, lalu gerbang selatan klaster rumah pemain (letak asli The Spring)
   { id: 'sju', name: 'Jl. Serpong Jaya', w: 3.6, pave: 1, pts: L_('433,387 435.5,374 442,363 452,355 459,346 460,337 460,327') },
+  { id: 'sjm', name: 'Jl. The Hills', w: 1.9, pave: 1, pts: L_('434.5,380 428,379.6 418,379.6 407,379.6') },
   { id: 'terrace1', name: 'The Terrace', w: 3, pave: 1, pts: L_('447,359 436,355 420,354 395,354 368,354') },
   { id: 'height1', name: 'The Height', w: 3, pave: 1, pts: L_('453,354.5 466,354 480,354 503,354') },
   { id: 'height2', name: 'The Height II', w: 3, pave: 1, pts: L_('480,325 492,325 503,325') },
@@ -79,7 +80,7 @@ for (const r of ROADS) {
 }
 export const road = (id) => ROADS.find(r => r.id === id);
 // sungai: [setengah lebar, titik]
-const RIV = [[21, L_('-1140,-700 -1067,-505 -977,-546 -916,-549 -858,-486 -887,-440 -955,-462 -980,-446 -985,-299 -1021,-230 -1015,-205 -920,-141 -909,-125 -923,-100 -994,-45 -1100,60')],
+export const RIV = [[.4, L_('421.5,399 422.7,385 425.7,370.2 434.1,356 438.6,350')], [21, L_('-1140,-700 -1067,-505 -977,-546 -916,-549 -858,-486 -887,-440 -955,-462 -980,-446 -985,-299 -1021,-230 -1015,-205 -920,-141 -909,-125 -923,-100 -994,-45 -1100,60')],
   [5.5, L_('-89,976 -54,943 -77,909 -7,836 61,846 37,808 -30,779 -34,725 -90,695 -128,706 -154,669 -124,618 -79,589 -121,450 -96,408 -133,392 -150,349 -134,309 -153,280 -124,272 -116,184 -76,135 -109,104 -167,-118 -265,-176 -270,-271 -327,-324 -388,-299 -434,-245 -551,-274 -493,-352 -542,-428 -521,-466 -603,-513 -597,-578 -559,-655 -584,-693 -614,-694 -669,-735 -735,-703 -804,-681 -898,-734 -971,-787')],
   [5, L_('989,560 883,618 869,505 837,465 862,411 842,401 818,424 726,367 700,350 643,358 650,303 590,317 601,235 545,214 544,105 507,82 498,107 470,106 455,85 509,23 507,-11 474,-27 475,-56 531,-55 537,-85 507,-94 525,-141 593,-135 611,-162 609,-237 551,-248 545,-276 597,-332 612,-396 688,-430 667,-633 688,-665 638,-690 627,-765 591,-779 606,-825 478,-815 425,-905')],
   [4.2, L_('255,-32 198,-43 193,-130 168,-157 186,-191 153,-272 109,-315 107,-368 131,-422 120,-470 -4,-582 -50,-562 -154,-611 -207,-710 -255,-716 -303,-790 -372,-833 -367,-949')]];
@@ -411,7 +412,7 @@ export function buildWorld(scene, q) {
       const cc = new THREE.Color(color), ca = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) ca.set([cc.r, cc.g, cc.b], i); G.setAttribute('color', new THREE.BufferAttribute(ca, 3)); const m = new THREE.Mesh(G, M[mat]); m.receiveShadow = true; scene.add(m); };
     const oy = r.gang ? -.004 : .003 + LEBAR.indexOf(r) * .0006;
     const rapi = RAPI.has(r.id); if (!r.pave && r.w > 2.6 && !r.gang) { if (rapi) for (const q of [-1, 1]) mk(q * (r.w - .1), q * (r.w + 2.2), .006, 'paving', '#a89f92', 1); else for (const q of [-1, 1]) { mk(q * (r.w - .1), q * (r.w + 1.5), .007, 'concrete', '#8d8070', 1); mk(q * (r.w + 1.3), q * (r.w + (r.w > 3.6 ? 4.6 : 2.6)), .003, 'concrete', '#84735c', 1); } }
-    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' ? 'paving' : 'asphalt', /^(groove|height|terrace|sju)/.test(r.id) ? '#a08d7b' : r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.komplek ? '#8a867d' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
+    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' ? 'paving' : 'asphalt', /^(height|terrace|sju|sjm)/.test(r.id) ? '#9c978d' : r.id.startsWith('groove') ? '#a08d7b' : r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.komplek ? '#8a867d' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
     if (r.gang) { for (const q of [-1, 1]) mk(q * (r.w - .08), q * (r.w + .6), .002, 'concrete', '#86765a', 3); const D = (p, a) => { if (!LEBAR.some(o => o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w - .4))) B.frame(p.x, .0075, p.z).geo('asphalt', '#8a857b', CAKRAM, 0, 0, 0, a, 1, a); }; D(r.s[0], r.w); D(r.s[n - 1], r.w); }
     // marka pudar di jalan kampung yang di aslinya memang bergaris
     if (['jamat', 'puspitek'].includes(r.id)) { const J = r.id === 'jamat', e = J ? .22 : .5, w = J ? '#dcdcd6' : '#b9b7ae'; mk(r.w - e - .11, r.w - e, .018 + oy, 'mark', w, 2); mk(-r.w + e, -r.w + e + .11, .018 + oy, 'mark', w, 2); for (let d = 4; d < r.len - 4; d += J ? 5 : 6.4) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w + 2))) continue; B.frame(p.x, .012 + oy, p.z, Math.atan2(t.x, t.z)).box('mark', w, 0, 0, 0, .11, .01, J ? 2.5 : 2.1); } }
