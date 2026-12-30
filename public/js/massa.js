@@ -1,0 +1,70 @@
+// Blok permukiman, kawasan industri, dan kantong hijau di belakang jalan. Kerapatan per petak 38 m diturunkan dari
+// peta OpenStreetMap; rumahnya instanced per blok 240 m supaya ringan di HP.
+import * as THREE from 'three';
+import { M, hipG, prismG, rnd } from './core.js';
+const PETA = 'hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhr..hhhhhrhhhhh/hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhrhhhhr/hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh/.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh/hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrhhh.rhhhhh/hh.rhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrhrhhhhhh/hhhhhhhhhhhhhhhhhhrhhhhhhhhhhhhhhhhhhhhhr.hhhhhhhh/hhhhhhhhhhhhhhhhhhhhhhhhhhhhrhhhhhhhhhhhhhhhhhhhhh/hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhh/.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrhhrhhrhhhh/..rhhhhhhhhhhhhhhrhhhhhhrhhhhhhhhhhhhhhhhhhhr.hhhh/hh.rhhhhhhhhhhhhhhhhhhhr.hhhhhhhhhhhhhhhhh.h.hhhhh/hh.rhhhhhhhhhhhh.rrhhhhhhhhhhhhhhhhhhhhhhhrrrhhrrh/hr.hhhhhhhhhhhhhrrrhhhhhhhhhhhhhhhhhhhhhhhr.rhrhhh/r.rhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhr.rhrhhh/hhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhrhr.hhrrrhrhhhhrh/hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrr..hrhhhhhhhhh.h/hhhhhhhhhhhhhhrhrrhhhhhhhhrhhhhhhhh.rhhhhhhhhrhh.h/hhhhhhhhhhrhhhrhhhhhhhhhhhhhhhhhhhhhhr...hh.hhhrrh/hhhhhhhhhhhrhhhhhhhhhhhhhhhhhhrhhhhhhrr..hrrrhhhhh/hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.h..rrr....r.rhhhhhh/hhhhhhhhhhhhhhhhhhhhrhhhhhhhhhhhr.rhrr.rr..rhhhhhh/hhhhhhhhhhhhhhhhhhhhrrhhh...hhhhh..r...h.rhhhhhhhh/hhhhhhhhhhhhhhhhhhhhr.hhh...hhhh.......h.rhhhhhhhh/hhhhhhhhhhhhhhhhhhhhh.rhh...hhhhr.....hhhhhhhhhhhh/hhhhhhhhhhhhhhhhhhrhh..hh...hhhr.r.rr.rhhhhhhhhhhh/hhhhhhhhhhhhrppppppp...hhhhhhh.rr..h..hhhhhhhhhhhh/hhhhhhhhhhhh.pppppp....hhhhhhhr.h..rhh.rrhhhhhhhrr/hhhhhhhhhhhhhpppppppp..hhhhhhhhhhh.rhhr..hhhhhhhhh/hhhhhhhhhhhhhpppppppp..hhhhhhhhhhhrrhhh..rhhhhhhhh/hhhhhhhhhhhhhppp..ppp..hhhhhhhhhhhhhhh....hhhhhhhh/hhhhhhhhhhhhhpppppppp..hhrhhhhhhhhhhhrh..rrhhhhhhh/hhhhhh.hhhhhhpppppppp..rhhhhhhhhhhhhhhh..rhhhhhhhh/hhhhhhhhhhhhhppppppp...hrhhhhhhhhhhhhhhr..rhrhhhhh/hhhhhhhhhhhhhppppppp...hhhhhhhhhhhhhhhh.r..hhhhhhh/hhhhhh.rhhhh..rhrrrr...hhhhhhhhhhhhhhrhr.hrrhhr.hh/hhhhhhrhhhh...hhhhhr...hhhhhhhhhhhhhh.hhhhhhrh..hh/hhhhhhr.hhhr..hhrrh.....rhhhhhhhhhhhhhhhhhhhhh..hh/rrrrrrrrrrrhrrrhhhrhh...hhrrhhhhhhhhhr.rhhhhhhr..r/rrrrrrrrrrrhhrrhhhhhh...hhhhrrhhhhhhhrrhhhhhhhhhrh/rrrrrrrrrrrhhhhhhhhhhhhhrhhr...hhhrhhhhh..hh.rh.hh/.rrrrrrrr.rhhhhhhhhhhhhhhhh....rhhhhhhhh.rhh..rrrr/..rrrrrrr...rrhhhhhhhh..hhhr...hhrhhhhhh.rhhh..hhh/r.rrrrrrrrrrrhhhhhhhhhhhhhhhrrhhhhhhhhhhrrhhhhrhhh/..rrrrrrrrr...rhhhhhhhhhhhhrrhhhhhhhhhhhhhrhhrrrhh/..rrrrrrrrrh.rhhhhhhhhhhhh...hhhhhhhhhhhhhrhh.hr.h/r.......rrrhhhh..hhhhhhhhhr.rhhhhhhhhhhhhrhhr....h/rrrrr.....rhhrhr.hhhhhhhhhhhhhhhhhhhhhhrhrhh.....h/rrrrrr....rhhhhhhhhhhhh..rhhhhhhhhhhhhhhrhr......h/rrrrrrrr...rhhhhhhhhhhr..rhhhhrhhhhhhhhr.hrh.....h'.split('/'); // h rapat, r jarang, . hijau, p industri
+export const petakAt = (x, z) => PETA[Math.min(49, Math.max(0, Math.floor((z + 950) / 38)))][Math.min(49, Math.max(0, Math.floor((x + 950) / 38)))];
+
+// gabung bidang/kotak jadi satu geometri berwarna: [geometri, warna, x, y, z, sx, sy, sz, ry, rx]; muka rumah ke +z
+const susun = (L) => {
+  const P = [], N = [], C = [], I = [], c = new THREE.Color(), m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3(), n3 = new THREE.Matrix3();
+  for (const [g, col, x, y, z, sx, sy, sz, ry = 0, rx = 0] of L) {
+    m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, 0, 'YXZ')), new THREE.Vector3(sx, sy, sz)); n3.getNormalMatrix(m); c.set(col);
+    const p = g.attributes.position, n = g.attributes.normal, b = P.length / 3;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(n3).normalize(); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); }
+    if (g.index) for (const i of g.index.array) I.push(b + i); else for (let i = 0; i < p.count; i++) I.push(b + i);
+  }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.setIndex(I); return G;
+};
+const bid = new THREE.PlaneGeometry(1, 1), kot = new THREE.BoxGeometry(1, 1, 1), PI = Math.PI;
+const dinding4 = (w, h, d) => [[bid, '#fff', 0, h / 2, 0, w, h, 1], [bid, '#fff', 0, h / 2, -d, w, h, 1, PI], [bid, '#fff', w / 2, h / 2, -d / 2, d, h, 1, PI / 2], [bid, '#fff', -w / 2, h / 2, -d / 2, d, h, 1, -PI / 2]];
+const jendela = (L) => ({ rangka: L.map(([x, y, z, w, h, ry = 0]) => [bid, '#e0dcd2', x, y, z, w + .22, h + .22, 1, ry]), kaca: L.map(([x, y, z, w, h, ry = 0]) => [bid, '#33454d', x + Math.sin(ry) * .02, y, z + Math.cos(ry) * .02, w, h, 1, ry]) });
+const J1 = jendela([[-2, 1.55, .025, 1.7, 1.25], [2.3, 1.55, .025, 1.3, 1.25], [1.8, 1.7, -8.625, 1.1, .9, PI]]);
+const J2 = jendela([[-1.8, 4.9, .025, 1.5, 1.3], [1.7, 4.9, .025, 1.7, 1.3], [-1.6, 4.9, -9.025, 1.1, .9, PI], [1.6, 1.6, -9.025, 1.1, .9, PI], [3.625, 4.9, -4, 1, .9, PI / 2]]);
+const TIPE = [
+  { w: 7.6, d: 8.6, h: 3.1, kc: J1.kaca, at: [[hipG, '#fff', 0, 3.1, -4.1, 8.8, 1.9, 10.2]],
+    dd: [...dinding4(7.6, 3.1, 8.6), ...J1.rangka, [bid, '#8d8577', 0, .05, 1.2, 7.6, 2.4, 1, 0, -PI / 2], [bid, '#6b4a30', .3, 1.05, .03, .95, 2.1, 1], [bid, '#5f6e6a', -1.6, 1.05, -8.63, .9, 2.1, 1, PI], [kot, '#c9c4ba', -3.7, .55, 2.3, .2, 1.1, .2], [kot, '#c9c4ba', 3.7, .55, 2.3, .2, 1.1, .2], [kot, '#b5afa3', -2, .35, 2.35, 3.2, .7, .12]] },
+  { w: 7.2, d: 9, h: 6.5, kc: J2.kaca, at: [[prismG, '#fff', 0, 6.5, -4.3, 8.2, 1.8, 10.4]],
+    dd: [...dinding4(7.2, 6.5, 9), ...J2.rangka, [bid, '#8d8577', 0, .05, 1.2, 7.2, 2.4, 1, 0, -PI / 2], [kot, '#d5d2c8', 0, 3.3, .5, 7.2, .16, 1.1], [kot, '#c9c5bb', 0, 3.8, 1, 7.2, .7, .08], [bid, '#5b4634', 2.2, 1.05, .03, 1, 2.1, 1], [bid, '#8f979a', -1.4, 1.3, .03, 3.4, 2.5, 1]] }];
+const WALL = ['#e9e4d6', '#dcd6c6', '#c9d2cc', '#e3cfa8', '#b9cdb0', '#e8d9c4', '#a9bfcb', '#d9b8a0', '#cfcac0', '#a39c90', '#e9ecec', '#c9b48a'];
+const ROOF = ['#a8512f', '#9a4a30', '#b3623c', '#8a4a38', '#7a5a48', '#8d8983', '#7c6a5c', '#6e7478', '#a35a3a'];
+
+export function massa({ B, scene, ROADS, bebas, reserve, low, tree }) {
+  const Q = rnd(8123), BL = 240, K = new Map(), c = new THREE.Color(), pil = (a) => a[Q() * a.length | 0];
+  // arah blok mengikuti jalan terdekat
+  const H = new Map(), S = 40;
+  for (const r of ROADS) for (let i = 1; i < r.s.length; i++) { const p = r.s[i], q = r.s[i - 1], k = Math.floor(p.x / S) * 1000 + Math.floor(p.z / S); if (!H.has(k)) H.set(k, []); H.get(k).push([p.x, p.z, Math.atan2(p.x - q.x, p.z - q.z)]); }
+  const arah = (x, z) => { let b = 1e9, a = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of H.get((Math.floor(x / S) + i) * 1000 + Math.floor(z / S) + j) || []) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < b) { b = d; a = p[2]; } } return a; };
+  let n = 0; const q4 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  const pasang = (f, t, x, z, ry) => {
+    const T = TIPE[t], k = Math.floor(x / BL) + ',' + Math.floor(z / BL) + ',' + t; if (!K.has(k)) K.set(k, []);
+    K.get(k).push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q4.setFromAxisAngle(Y, ry), new THREE.Vector3(1, .92 + Q() * .2, 1)), w: pil(WALL), a: pil(ROOF) });
+    f.col(0, -T.d / 2, T.w, T.d, T.h); reserve(f, -T.w / 2, T.w / 2, -T.d, 1); n++;
+  };
+  const L = 76;
+  for (let cz = -950 + L / 2; cz < 950; cz += L) for (let cx = -950 + L / 2; cx < 950; cx += L) {
+    const a = arah(cx, cz), co = Math.cos(a), si = Math.sin(a);
+    // baris rumah saling membelakangi, tiap dua baris dipisah gang
+    for (let u = -L * .7, r = 0; u < L * .7; u += r % 2 ? 18.6 : 6, r++) for (let v = -L * .7 + Q() * 3; v < L * .7; v += 8) {
+      const x = cx + u * co + v * si, z = cz - u * si + v * co; if (Math.abs(x - cx) > L / 2 || Math.abs(z - cz) > L / 2) continue;
+      const j = petakAt(x, z); if (j === '.' || j === 'p' || Q() > (j === 'r' ? .34 : low ? .74 : .9)) continue;
+      // baris genap menghadap ke -u, ganjil ke +u; jarak muka ke muka = gang
+      const t = Q() < .34 ? 1 : 0, T = TIPE[t], hadap = r % 2 ? 1 : -1, ry = Math.atan2(hadap * co, -hadap * si), maju = hadap * 6, X = x + maju * co, Z = z - maju * si, f = B.frame(X, 0, Z, ry);
+      if (!bebas(f, -T.w / 2, T.w / 2, -T.d, .6)) continue;
+      pasang(f, t, X, Z, ry); if (Q() < (low ? .06 : .13)) { const [p, q] = f.w(T.w / 2 - .4, 2.6); tree(p, q, pil([0, 3, 2, 4]), .6 + Q() * .4); }
+    }
+  }
+  // gudang kawasan industri: dinding panel, atap metal landai, pintu gulung
+  for (let z = 30; z < 370; z += 31) for (let x = -470; x < -110; x += 45) {
+    if (petakAt(x, z) !== 'p') continue; const f = B.frame(x, 0, z, Math.round(Q()) * PI), w = 36 + Q() * 5, d = 18 + Q() * 4, h = 6.5 + Q() * 3; if (!bebas(f, -w / 2, w / 2, -d / 2, d / 2 + 2)) continue;
+    f.cbox('plaster', pil(['#cfd3d4', '#b9c4ca', '#d9d6cb', '#a9b5a8', '#c9bda6']), 0, 0, 0, w, h, d); f.gable(pil(['#8d9799', '#7d8b94', '#9a8f86', '#6f8a7a']), 0, h, 0, w + 1, 2, d + 1.2, 0, 'metal'); f.box('concrete', '#8d8a83', 0, 0, d / 2 + 2, w, .05, 5); f.box('plaster', pil(['#2f6fb0', '#c4442c', '#2f8a5a', '#5f6a72']), 0, h - 1.3, d / 2 + .04, w, .9, .1);
+    for (let k = -1; k <= 1; k++) { f.quad('metal', '#8f979a', k * w * .3, 2, d / 2 + .05, 4.4, 4); f.quad('win', '#33454d', k * w * .3 + 4.4, 3.6, d / 2 + .05, 2.6, 1.1); } reserve(f, -w / 2, w / 2, -d / 2, d / 2 + 4);
+  }
+  const G = TIPE.map(t => ({ dd: susun(t.dd), kc: susun(t.kc), at: susun(t.at) })), grup = new THREE.Group(); grup.name = 'massa';
+  for (const [k, L2] of K) for (const b of ['dd', 'at', 'kc']) {
+    if (b === 'kc' && low) continue; const m = new THREE.InstancedMesh(G[+k.split(',')[2]][b], b === 'dd' ? M.plaster : b === 'at' ? M.roof : M.win, L2.length);
+    L2.forEach((o, i) => { m.setMatrixAt(i, o.m); if (b !== 'kc') m.setColorAt(i, c.set(b === 'dd' ? o.w : o.a)); });
+    m.castShadow = b !== 'kc' && !low; m.receiveShadow = true; m.matrixAutoUpdate = false; m.computeBoundingSphere(); grup.add(m);
+  }
+  scene.add(grup); if (typeof window !== 'undefined') window.__massa = n; return n;
+}

@@ -47,7 +47,11 @@ async def main():
         chk('kerja tugas',await S(p,"return G.daily.l.find(t=>t.e==='kerjaTugas').c>=2"))
         # KRL
         await S(p,"G.min=420;P.area='out';[P.x,P.z]=W.FR.stRabun.w(0,12);t.doAct(W.INTERACT.find(a=>a.st==='stRabun'))"); await pick(p,'Sudirman'); await idle(p,2600); chk('di gerbong',await S(p,"return P.area==='train'&&!!t.trip()")); await p.screenshot(path='/tmp/v_krl.png'); await S(p,"t.trip().e=1;t.trip().t=60"); await idle(p,3500); chk('sampai kantor',await S(p,"return P.area==='office'&&P.y===60"))
-        await S(p,"t.doAct({id:'rapat'})"); [await pick(p) for _ in range(1)]; await idle(p,900); await pick(p); await idle(p,600); await S(p,"t.doAct({id:'door:pulang'})"); await idle(p,2600); await S(p,"if(t.trip()){t.trip().e=1;t.trip().t=60}"); await idle(p,3500); chk('pulang KRL',await S(p,"return P.area==='out'&&Math.hypot(P.x-W.FR.stRabun.x,P.z-W.FR.stRabun.z)<30"))
+        await S(p,"t.doAct({id:'rapat'})"); [await pick(p) for _ in range(1)]; await idle(p,900); await pick(p); await idle(p,600); await S(p,"t.doAct({id:'door:pulang'})"); 
+        for _ in range(8):
+            await idle(p,1500); await S(p,"if(t.trip()){t.trip().e=1;t.trip().t=60}")
+            if await S(p,"return P.area==='out'&&!t.trip()"): break
+        await idle(p,800); chk('pulang KRL',await S(p,"return P.area==='out'&&Math.hypot(P.x-W.FR.stRabun.x,P.z-W.FR.stRabun.z)<30"))
         # tidur
         await S(p,"P.area='home';G.min=1300;t.doAct({id:'tidur'})"); await idle(p,3500); chk('tidur ke hari Selasa WFO',await S(p,"return G.day===1&&G.min<320&&G.daily.l.some(x=>x.e==='krlTiba')"))
         # semua misi punya target & bisa dimulai

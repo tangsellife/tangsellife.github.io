@@ -37,7 +37,12 @@ const KIND = {
   marmer: `vec2 q=abs(fract(vec2(P.x,P.z)/1.2)-.5);float e=smoothstep(.4985,.4945,max(q.x,q.y));vec3 s=P+vec3(floor(P.x/1.2)*7.,0.,floor(P.z/1.2)*3.);float v=abs(fbm(s*1.1+fbm(s*2.6)*1.6)-.5);C*=mix(vec3(.8,.82,.84),vec3(1.),smoothstep(0.,.05,v)*.45+.55)*mix(.8,1.,e)*(.985+.02*vnoise(P*5.));`,
   plaster: `float n=fbm(P*1.7);float f=vnoise(P*22.);C*=.94+.13*n;
     float grime=smoothstep(.7,0.,vWP.y-uBase)*.2*vnoise(P*3.);C*=1.-grime;
-    float streak=smoothstep(.62,.9,vnoise(vec3(P.x*4.,P.y*.35,P.z*4.)));C*=1.-streak*.06;H=f*.5+n*.8;R+=.12*(f-.5);`,
+    float streak=smoothstep(.62,.9,vnoise(vec3(P.x*4.,P.y*.35,P.z*4.)));C*=1.-streak*.06;H=f*.5+n*.8;R+=.12*(f-.5);
+    if(abs(vWP.x)<950.&&abs(vWN.y)<.5){float us=smoothstep(.3,.72,vnoise(floor(vWP*.085)*3.1+2.)),hu=abs(vWN.x)>abs(vWN.z)?vWP.z:vWP.x;
+      float al=vnoise(vec3(hu*3.2,vWP.y*.22,floor(vWP.y/3.6)*7.)),al2=vnoise(vec3(hu*11.,vWP.y*.5,3.));C*=1.-us*.42*smoothstep(.5,.95,al*.7+al2*.4);
+      float lm=smoothstep(1.5,0.,vWP.y+vnoise(P*2.2)*1.1-.35);C=mix(C,C*vec3(.50,.53,.40),us*lm*.85);
+      float kl=vnoise(P*.9+5.)*.65+vnoise(P*4.3)*.35;float kk=smoothstep(.71,.73,kl)*us;C=mix(C,mix(C*.72,vec3(.33,.31,.28),.5)*(.85+.3*f),kk*.8);H-=kk*1.4;
+      float rt=abs(vnoise(P*.62+vnoise(P*2.6)*.8)-.5);C*=1.-us*.5*(1.-smoothstep(.002,.009,rt));}`,
   asphalt: `float n=fbm(P*.55);float g=h13(floor(P*38.));float g2=vnoise(P*16.);
     C*=.72+.42*n+.22*(g-.5);float patch_=smoothstep(.6,.63,vnoise(P*.16+4.));C*=1.-.24*patch_;
     float cr=abs(vnoise(P*.8+fbm(P*2.)*1.4)-.5);C*=mix(.55,1.,smoothstep(.0,.018,cr));
@@ -49,13 +54,15 @@ const KIND = {
   concrete: `float n=fbm(P*1.1);C*=.78+.4*n;H=vnoise(P*18.)*.6+n;R+=.1*(n-.5);puddle=smoothstep(.6,.7,vnoise(P*.3))*uWet*.6;`,
   roof: `float u=abs(vWN.x)>abs(vWN.z)?vWP.z:vWP.x;float row=vWP.y*5.5;vec2 c=vec2(floor(u*3.6+.5*mod(floor(row),2.)),floor(row));
     float w=abs(sin((u*3.6+.5*mod(floor(row),2.))*3.14159));float r=fract(row);
-    C*=(.72+.4*h13(vec3(c,1.)))*(.62+.4*w)*(.75+.35*(1.-r))*(.8+.4*fbm(P*.7));H=(w+(1.-r))*2.4;`,
+    C*=(.72+.4*h13(vec3(c,1.)))*(.62+.4*w)*(.75+.35*(1.-r))*(.8+.4*fbm(P*.7));if(abs(vWP.x)<950.){float us=smoothstep(.35,.65,vnoise(floor(vWP*.08)*2.3+4.));float lm=smoothstep(.45,.7,vnoise(P*1.3)*.7+vnoise(P*6.)*.3)*us;C=mix(C,vec3(.075,.08,.05),lm*.55);C=mix(C,C*vec3(1.35,1.2,1.05),step(.93,h13(vec3(c,8.)))*us);}H=(w+(1.-r))*2.4;`,
   bark: `C*=.9;H=0.;`,
   wood: `float g=fbm(vec3(P.x*2.,P.y*14.,P.z*2.));C*=.8+.4*g;H=g*.7;`,
   grass: `float n=fbm(P*.09);float m=fbm(P*.9);float f=vnoise(P*14.);
     C=mix(C,vec3(.23,.20,.075),smoothstep(.5,.72,n)*.55);C=mix(C,vec3(.30,.155,.075),smoothstep(.60,.72,fbm(P*.21+3.))*.75);
-    C*=.55+.65*m+.35*(f-.5);H=f*2.+m*2.;puddle=smoothstep(.7,.78,vnoise(P*.2))*uWet*.5;`,
-  metal: `float n=vnoise(P*6.);C*=.9+.16*n;H=0.;R+=.15*(n-.5);`,
+    C*=.55+.65*m+.35*(f-.5);H=f*2.+m*2.;if(abs(vWP.x)<950.&&abs(vWP.z)<950.&&vWP.y<.02&&vWP.y>-.3){float pd=texture2D(uBake,vWP.xz/1900.+.5).b;float ts=smoothstep(.22,.55,pd+(m-.5)*.45);
+      vec3 tn=mix(vec3(.215,.16,.105),vec3(.245,.23,.205),smoothstep(.45,.6,vnoise(P*.13+7.)+pd*.12))*(.72+.4*m+.2*(f-.5));C=mix(C,tn,ts);H*=1.-ts*.7;gFt=1.-ts*.8;}puddle=smoothstep(.7,.78,vnoise(P*.2))*uWet*.5;`,
+  metal: `float n=vnoise(P*6.);C*=.9+.16*n;H=0.;R+=.15*(n-.5);
+    if(abs(vWP.x)<950.&&vWP.y>2.3&&vWN.y>.75){float us=smoothstep(.34,.6,vnoise(floor(vWP*.09)*2.7+9.));float k=vnoise(P*1.1)*.6+vnoise(P*5.)*.4;float kr=smoothstep(.42,.62,k)*us;C=mix(C,mix(vec3(.30,.13,.055),vec3(.17,.085,.05),n),kr*.8);R+=kr*.5;}`,
   tile: `vec2 q=abs(fract(vec2(vWP.x,vWP.z)/.6)-.5);float e=smoothstep(.5,.485,max(q.x,q.y));C*=mix(.6,1.,e)*(.94+.1*h13(vec3(floor(vWP.xz/.6),1.)));H=e*.6;`,
   plain: `C*=.94+.12*vnoise(P*9.);H=0.;`,
   fabric: `float n=vnoise(P*90.);C*=.9+.18*n;H=n*.5;`,
@@ -92,14 +99,14 @@ export function enhance(mat, kind, o = {}) {
       vWP=(modelMatrix*wq).xyz;vWN=normalize(mat3(modelMatrix)*wn);vNP=${local ? 'position' : 'vWP'};`);
     s.fragmentShader = (o.fhead || '') + `varying vec3 vWP;varying vec3 vNP;varying vec3 vWN;uniform float uTime,uNight,uWet,uBase;uniform vec3 uSun,uSunCol,uSky;uniform vec4 uFok;uniform float uPudar;
     ${F ? 'uniform sampler2DArray uFoto,uDetail;vec3 gT=vec3(0.),gB=vec3(0.),gD=vec3(.5,.5,.5);' : ''}
-    ${bk ? 'uniform sampler2D uBake;' : ''}float gH=0.,puddle=0.,winOn=0.;vec3 winCol=vec3(0.);${NOISE}
+    ${bk ? 'uniform sampler2D uBake;' : ''}float gFt=1.,gH=0.,puddle=0.,winOn=0.;vec3 winCol=vec3(0.);${NOISE}
     ${wetK ? 'uniform sampler2D uPrev;uniform mat4 uProj;uniform float uSSR;' + SSR : ''}
     ` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${pudar ? `if(uPudar>0.&&vWP.y>uFok.y-.95){vec3 cw=vWP-cameraPosition,ax=uFok.xyz-cameraPosition;float aL=length(ax);ax/=aL;float at=dot(cw,ax);vec3 rv=cw-ax*at;rv.y*=.6;float pk=(1.-smoothstep(.55,1.05,length(rv)/(uPudar*${['bark', 'leaf', 'metal', 'concrete', 'wood', 'fabric'].includes(kind) ? 'mix(2.5,1.,clamp(at/aL*1.15,0.,1.))' : '1.'})))*step(at,aL-uFok.w)*.94;pk=max(pk,1.-smoothstep(${kind === 'orang' ? '.3,.6' : '.5,1.25'},length(cw)));if(pk>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<pk)discard;}` : ''}
       float gR=0.;{vec3 P=vNP;vec3 C=diffuseColor.rgb;float H=0.,R=0.;${KIND[kind]}
       ${F ? `{vec3 an=abs(vWN);vec2 fu;if(an.y>.62){fu=P.xz;gT=vec3(1.,0.,0.);gB=vec3(0.,0.,1.);}else if(an.x>an.z){fu=P.zy;gT=vec3(0.,0.,1.);gB=vec3(0.,1.,0.);}else{fu=P.xy;gT=vec3(1.,0.,0.);gB=vec3(0.,1.,0.);}
-        fu*=${F[1].toFixed(3)};vec3 a=texture(uFoto,vec3(fu,${F[0]}.)).rgb;vec3 b2=texture(uFoto,vec3(fu*.31+.37,${F[0]}.)).rgb;vec3 ph=mix(a,a*b2*4.6,.6)*4.6;C*=mix(vec3(1.),ph,${F[2].toFixed(2)});gD=texture(uDetail,vec3(fu,${F[0]}.)).rgb;R+=(gD.z-.6)*${F[4].toFixed(2)};}` : ''}
+        fu*=${F[1].toFixed(3)};vec3 a=texture(uFoto,vec3(fu,${F[0]}.)).rgb;vec3 b2=texture(uFoto,vec3(fu*.31+.37,${F[0]}.)).rgb;vec3 ph=mix(a,a*b2*4.6,.6)*4.6;C*=mix(vec3(1.),ph,${F[2].toFixed(2)}*gFt);gD=texture(uDetail,vec3(fu,${F[0]}.)).rgb;R+=(gD.z-.6)*${F[4].toFixed(2)};}` : ''}
       diffuseColor.rgb=C*mix(1.,.68,uWet*${local || kind === 'leaf' ? '0.' : 'smoothstep(.2,.9,vWN.y)'});gH=H;gR=R;}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       roughnessFactor=clamp(roughnessFactor+gR,.03,1.);
@@ -108,7 +115,7 @@ export function enhance(mat, kind, o = {}) {
       ${bump ? `{vec3 vp=-vViewPosition;float fd=smoothstep(45.,4.,length(vp))*(1.-puddle);
         vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float det=dot(sx,R1)*faceDirection;
         vec3 g=sign(det)*(dFdx(gH)*R1+dFdy(gH)*R2);normal=normalize(abs(det)*normal-${bump.toFixed(4)}*fd*g+1e-9);}` : ''}
-      ${F ? `{vec2 dn=(gD.xy*2.-1.)*${F[3].toFixed(2)}*(1.-puddle)*smoothstep(70.,8.,length(vViewPosition));normal=normalize(normal+(viewMatrix*vec4(gT*dn.x+gB*dn.y,0.)).xyz);}` : ''}`)
+      ${F ? `{vec2 dn=(gD.xy*2.-1.)*gFt*${F[3].toFixed(2)}*(1.-puddle)*smoothstep(70.,8.,length(vViewPosition));normal=normalize(normal+(viewMatrix*vec4(gT*dn.x+gB*dn.y,0.)).xyz);}` : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       ${kind === 'win' ? 'totalEmissiveRadiance+=winCol*winOn*.95;' : ''}
       ${glow ? `totalEmissiveRadiance+=diffuseColor.rgb*(${glow.toFixed(2)}*${o.always ? '1.' : 'mix(.06,1.,uNight)'});` : ''}`)
@@ -186,7 +193,7 @@ const cyl = (n, t = 1) => cylG[n + '_' + t] ||= new THREE.CylinderGeometry(t, 1,
 export const prismG = (() => { const g = new THREE.BufferGeometry(); const a = .5; // atap pelana, puncak di z=0, memanjang x
   const p = [-a, 0, a, a, 0, a, a, 1, 0, -a, 0, a, a, 1, 0, -a, 1, 0, a, 0, -a, -a, 0, -a, -a, 1, 0, a, 0, -a, -a, 1, 0, a, 1, 0, a, 0, a, a, 0, -a, a, 1, 0, -a, 0, -a, -a, 0, a, -a, 1, 0];
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; })();
-const hipG = (() => { const g = new THREE.BufferGeometry(); const a = .5, b = .22;
+export const hipG = (() => { const g = new THREE.BufferGeometry(); const a = .5, b = .22;
   const q = [[-a, 0, a], [a, 0, a], [a, 0, -a], [-a, 0, -a], [-b, 1, 0], [b, 1, 0]], f = [[0, 1, 5], [0, 5, 4], [1, 2, 5], [2, 3, 4], [2, 4, 5], [3, 0, 4]];
   g.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap(i => q[i]), 3)); g.computeVertexNormals(); return g; })();
 

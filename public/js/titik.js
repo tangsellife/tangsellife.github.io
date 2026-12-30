@@ -115,4 +115,5 @@ export function titik(X) {
   // saung makan di bawah pohon mangga
   { const f = Sl(694, 9); f.box('paving', '#8f877a', 0, 0, -8, 26, .04, 17); for (const [x, z] of [[-10, -6], [-10.5, -11], [10, -5], [11, -11], [6, -14]]) tree(...f.w(x, z), 0, 1.5); for (const [x, z, w, c] of [[-7, -9, 6, '#8a4a34'], [1, -14, 7, '#5a5f55'], [8, -11, 5, '#b3392e']]) { const g = f.sub(x, 0, z); for (const a of [-w / 2 + .2, w / 2 - .2]) for (const b of [2, -2]) g.cyl('wood', '#6b4a30', a, 0, b, .09, 2.6, 6); g.gable(c, 0, 2.6, 0, w + 1, 1.6, 5.6); g.box('wood', '#7a5638', 0, .1, 0, w - .4, .3, 3.6); g.cbox('wood', '#8a6240', 0, .4, 0, w * .6, .35, 1); } papan(f, 'SAUNG IGA NUSANTARA', 'merah', 1, 3.4, -11.1, 5, .8); f.cbox('metal', '#4a4f52', 0, 0, -.6, .16, 4.4, .16); f.box('metal', '#c4242b', 0, .2, -.6, .5, 1, .5); parkir(f, low ? 4 : 9, -11, -2, .95, .1); kios(f.sub(-20.5, 0, 0), 3, rnd(3)); reserve(f, -13, 13, -17, .4); }
   kios(Sl(738, 9.4), 4, rnd(738)); kios(Sl(674, 9.2), 2, rnd(674)); kios(U(741, 9.6), 5, rnd(741));
+  return { coret, dinding, seng, pintu, kawat, grid, papan, cemara, gapuraGang, bts, parkir, spanduk };
 }
