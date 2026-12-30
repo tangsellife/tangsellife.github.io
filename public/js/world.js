@@ -280,7 +280,7 @@ function plantTrees(scene, low) {
     for (const l of cells.values()) {
       const a = new THREE.InstancedMesh(k.trunk, tm, l.length), b = new THREE.InstancedMesh(k.leaf, lm, l.length);
       l.forEach((t, i) => { m4.compose(new THREE.Vector3(t.x, terrainH(t.x, t.z) + t.y, t.z), q.setFromAxisAngle(up, t.r), new THREE.Vector3(t.s, t.s, t.s)); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4); b.setColorAt(i, c.setHSL(.24 + Math.sin(t.x) * .03, .1, .82 + Math.cos(t.z) * .13)); });
-      a.castShadow = b.castShadow = true; a.receiveShadow = b.receiveShadow = true; b.userData.noAO = true; a.computeBoundingSphere(); b.computeBoundingSphere(); scene.add(a, b);
+      a.castShadow = b.castShadow = true; a.receiveShadow = b.receiveShadow = true; b.userData.noAO = true; a.userData.jr = b.userData.jr = ki > 2 && ki < 5 ? 190 : 400; a.computeBoundingSphere(); b.computeBoundingSphere(); scene.add(a, b);
     }
   });
 }
@@ -302,6 +302,9 @@ const RS = (() => { const c = new THREE.CatmullRomCurve3(RAIL.map(p => V(...p)),
 export function railAt(s, o, side = 0) { const u = clamp(s / RS.len, 0, .99999) * RS.n, i = u | 0, a = RS.a[i], b = RS.a[Math.min(RS.n, i + 1)], h = Math.atan2(b.x - a.x, b.z - a.z), f = u - i; o.x = lerp(a.x, b.x, f) + Math.cos(h) * side; o.z = lerp(a.z, b.z, f) - Math.sin(h) * side; o.h = h; return o; }
 const railNear = (x, z) => { let m = 1e9, k = 0; RS.a.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m) { m = d; k = i; } }); return k / RS.n * RS.len; };
 export const TRAIN = { s: 100, v: 0, dir: 1, wait: 0, cars: [], len: RS.len, stops: [railNear(-741, -384), railNear(-425, -534)] };
+// sembunyikan benda kecil yang terlalu jauh untuk terlihat; dicek beberapa kali per detik
+const JR = { metal: 230, wood: 230, fabric: 230, tile: 260, mark: 260, grass: 330, sign: 330, paving: 420, glow: 330 }; let LJ = null;
+export function redupJauh(scene, p) { if (!LJ) { LJ = []; for (const o of scene.children) if (o.isMesh && (o.userData.jr || (JR[o.name] && !o.isInstancedMesh))) { const s = o.isInstancedMesh ? o.boundingSphere : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); if (s) LJ.push([o, s.center.x, s.center.z, s.radius + (o.userData.jr || JR[o.name])]); } } for (const [o, x, z, r] of LJ) o.visible = (x - p.x) ** 2 + (z - p.z) ** 2 < r * r; }
 export const CROSS = []; // perlintasan sebidang {x,z,s,h}
 function trainMesh() {
   const g = new THREE.Group(), b = new Builder(); const f = b.frame(0, 0, 0, 0);
