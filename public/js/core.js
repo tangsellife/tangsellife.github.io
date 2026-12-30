@@ -162,20 +162,29 @@ export const M = {
 M.sign = null; // diisi atlas papan nama
 
 // ---------- atlas papan nama ----------
-const AT = 4096, AH = 3072; const cv = document.createElement('canvas'); cv.width = AT; cv.height = AH; const cx = cv.getContext('2d');
-let sx = 0, sy = 0, sh = 0; const cache = new Map();
+const AT = 4096, AH = 4096; const cv = document.createElement('canvas'); cv.width = AT; cv.height = AH; const cx = cv.getContext('2d');
+const rak = []; let rakY = 0; const cache = new Map();
 export const atlasTex = new THREE.CanvasTexture(cv); atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 8;
 M.sign = new THREE.MeshStandardMaterial({ map: atlasTex, emissiveMap: atlasTex, emissive: 0xffffff, emissiveIntensity: .15, roughness: .55 });
 export const FONT = '"Plus Jakarta Sans",system-ui,sans-serif';
 export function signUV(key, w, h, draw) {
   if (cache.has(key)) return cache.get(key);
-  if (sx + w > AT) { sx = 0; sy += sh + 4; sh = 0; }
-  const x = sx, y = sy; sx += w + 4; sh = Math.max(sh, h);
-  cx.save(); cx.beginPath(); cx.rect(x, y, w, h); cx.clip(); cx.translate(x, y); draw(cx, w, h); cx.restore(); atlasTex.needsUpdate = true;
-  const uv = [x / AT, 1 - (y + h) / AH, (x + w) / AT, 1 - y / AH]; cache.set(key, uv); signUV.used = y + h; return uv;
+  // susun per rak setinggi mirip; kalau atlas penuh, papan digambar lebih kecil daripada keluar batas
+  w = Math.min(w, AT); let k = 1, r = null, W2 = w, H2 = h;
+  for (; k > .12; k *= .7) {
+    W2 = Math.max(8, Math.floor(w * k)); H2 = Math.max(8, Math.floor(h * k)); r = null;
+    for (const q of rak) if (q.h >= H2 && q.h <= H2 * 1.35 && q.x + W2 <= AT && (!r || q.h < r.h)) r = q;
+    if (!r && rakY + H2 <= AH) { r = { y: rakY, h: H2, x: 0 }; rak.push(r); rakY += H2 + 4; }
+    if (!r) for (const q of rak) if (q.h >= H2 && q.x + W2 <= AT && (!r || q.h < r.h)) r = q;
+    if (r) break;
+  }
+  if (!r) return [0, 0, 0, 0];
+  const x = r.x, y = r.y; r.x += W2 + 4; signUV.kecil = (signUV.kecil || 0) + (k < 1);
+  cx.save(); cx.beginPath(); cx.rect(x, y, W2, H2); cx.clip(); cx.translate(x, y); cx.scale(W2 / w, H2 / h); draw(cx, w, h); cx.restore(); atlasTex.needsUpdate = true;
+  const uv = [x / AT, 1 - (y + H2) / AH, (x + W2) / AT, 1 - y / AH]; cache.set(key, uv); signUV.used = rakY; if (typeof window !== 'undefined') window.__papan = [rakY, signUV.kecil, cache.size]; return uv;
 }
 export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {}) {
-  lines = [].concat(lines); const h = Math.round((o.h || 128) * .74), w = Math.round(h * aspect);
+  lines = [].concat(lines); const h = Math.round((o.h || 128) * .66), w = Math.round(h * aspect);
   return signUV(lines.join('|') + bg + fg + aspect, w, h, (c) => {
     c.fillStyle = bg; c.fillRect(0, 0, w, h);
     if (o.stripe) { c.fillStyle = o.stripe; c.fillRect(0, h * .84, w, h * .16); }
