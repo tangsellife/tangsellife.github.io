@@ -55,7 +55,7 @@ async def main():
         # tidur
         await S(p,"P.area='home';G.min=1300;t.doAct({id:'tidur'})"); await idle(p,3500); chk('tidur ke hari Selasa WFO',await S(p,"return G.day===1&&G.min<320&&G.daily.l.some(x=>x.e==='krlTiba')"))
         # semua misi punya target & bisa dimulai
-        for m in ['macet','down','bakti','oyen','ojek','piknik','demo','krl']:
+        for m in ['macet','down','bakti','oyen','ojek','piknik','demo','krl','angkot','pin','bubur','sound','jejak']:
             r=await S(p,"G.mis=null;P.area='out';P.x=404;P.z=288;t.startMis('%s');let n=0;const id=G.mis.id;while(G.mis&&n++<12){t.advance()}return [n,G.done.includes(id)]"%m); await idle(p,150); chk('rangka misi '+m,r[1])
         await idle(p,3800); await flush(p); await S(p,"G.mis=null")
         # HP: semua aplikasi
@@ -64,7 +64,7 @@ async def main():
             await p.evaluate("()=>{const h=document.querySelector('#hp');if(h.classList.contains('hide'))document.querySelector('#tP').click();[...document.querySelectorAll('#hp footer button')][0].click()}"); t=await p.evaluate("(i)=>{const b=document.querySelectorAll('.apps button')[i];const t=b.textContent;b.click();return t}",i); await idle(p,150)
             if t=='Misi': await p.screenshot(path='/tmp/v_hp.png')
             if t=='Peta': await idle(p,900); await p.screenshot(path='/tmp/v_peta.png'); await p.evaluate("[...document.querySelectorAll('#peta .atas button')].pop().click()"); chk('peta besar',await p.evaluate("!document.querySelector('#peta')"))
-        await p.evaluate('()=>__tl.fot.tutup&&__tl.fot.tutup()'); chk('15 aplikasi HP',n==15); await p.evaluate("()=>{const h=document.querySelector('#hp');if(!h.classList.contains('hide'))h.querySelectorAll('footer button')[1].click()}")
+        await p.evaluate('()=>__tl.fot.tutup&&__tl.fot.tutup()'); chk('16 aplikasi HP',n==16); await p.evaluate("()=>{const h=document.querySelector('#hp');if(!h.classList.contains('hide'))h.querySelectorAll('footer button')[1].click()}")
         # pesan makan online: pilih menu, kurir jalan, ambil
         r=await p.evaluate("""async()=>{const t=__tl,{P,G,W}=t;P.area='out';const q=W.road('puspitek').curve.getPointAt(.5);P.x=q.x;P.z=q.z+7.4;P.veh=null;G.min=720;const u=G.money;document.querySelector('#tP').click();const B=(s)=>[...document.querySelectorAll('#hp button')].find(b=>b.textContent.includes(s)||(b.getAttribute('aria-label')||'').includes(s));B('Makan').click();[...document.querySelectorAll('#hp .item button')].find(b=>!b.disabled).click();[...document.querySelectorAll('#hp button[aria-label^=Tambah]')][0].click();B('Pesan Rp').click();const k=t.kurir();const lacak=!!document.querySelector('#hp main canvas');[...document.querySelectorAll('#hp footer button')][1].click();G.lapar=30;for(let i=0;i<2600&&t.kurir().f<2;i++)t.sim(.05);const d=Math.hypot(k.x-P.x,k.z-P.z);const f=k.f;t.terima();for(let i=0;i<80&&t.kurir();i++){await new Promise(r=>setTimeout(r,250));document.querySelector('#dlg button')?.click();}return [u-G.money>0,lacak,f,+d.toFixed(1),t.kurir()===null,G.lapar>32]}"""); print('   makan',r); chk('pesan makan online',r[0] and r[1] and r[2]==2 and r[3]<6 and r[4] and r[5])
         # misi aksi: lompat, foto, copet, balap

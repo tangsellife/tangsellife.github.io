@@ -6,6 +6,7 @@ import { boxG, prismG, U, M, Builder, Collider, textSign, enhance, NOISE, rnd, c
 import { kawasan } from './kawasan.js';
 import { titik } from './titik.js';
 import { titik2 } from './titik2.js';
+import { persis } from './persis.js';
 import { titik3 } from './titik3.js';
 import { serpongJaya } from './serpongjaya.js';
 import { massa } from './massa.js';
@@ -17,11 +18,11 @@ const L_ = (t) => t.trim().split(/\s+/).map(q => q.split(',').map(Number));
 export const ROADS = [
   { id: 'buaran', name: 'Jl. Buaran Raya', w: 4.9, k: 1, pts: L_('47,565 41,529 24,430 10,334 17,109 -18,18 -60,-108 -67,-137') },
   { id: 'pahlawan', name: 'Jl. Pahlawan Seribu', w: 6.5, k: 1, pts: L_('-67,-137 -88,-196 -115,-273 -156,-374 -231,-480 -268,-511 -333,-590 -374,-662 -440,-780 -520,-857 -590,-915') },
-  { id: 'puspitek', name: 'Jl. Raya Puspiptek', w: 4.9, k: 1, pts: L_('-472,570 -417,572 -356,574 -84,575 5,569 47,565 100,565 243,567 510,569 777,571 861,554 930,543') },
+  { id: 'puspitek', name: 'Jl. Raya Puspiptek', w: 4.2, k: 1, pts: L_('-472,570 -417,572 -356,574 -84,575 5,569 47,565 100,565 243,567 510,569 777,571 861,554 930,543') },
   { id: 'ciater', name: 'Jl. Ciater Raya', w: 6.5, k: 1, pts: L_('98,-701 134,-678 154,-651 204,-631 330,-607 459,-587 546,-561 610,-541 676,-541 765,-514') },
   { id: 'serpong', name: 'Jl. Raya Serpong', w: 5.5, k: 1, pts: L_('-925,-645 -909,-592 -832,-524 -804,-481 -808,-383 -816,-329 -819,-264 -796,-245 -621,-203 -596,-196 -536,-157 -458,-78 -451,-11 -448,80 -484,255 -490,386 -472,570') },
   { id: 'soetopo', name: 'Jl. Letnan Sutopo', w: 5.5, k: 1, pts: L_('98,-701 71,-770 48,-800 3,-865 -17,-913') },
-  { id: 'jamat', name: 'Jl. Haji Jamat', w: 3.3, k: 1, pts: L_('486,219 507,219 533,345 538,422 562,420 579,431 621,425 633,471 718,459 734,571') },
+  { id: 'jamat', name: 'Jl. Haji Jamat', w: 2.8, k: 1, pts: L_('486,219 507,219 533,345 538,422 562,420 579,431 621,425 633,471 718,459 734,571') },
   { id: 'gangmasjid', name: 'Jl. Gang Masjid Ciater', w: 3.3, k: 1, pts: L_('546,-561 543,-507 526,-507 482,-310 453,-267 439,-200 402,-118 403,-59 392,-19 403,56 439,168 454,170 486,219') },
   { id: 'masjidbuaran', name: 'Jl. Masjid Buaran', w: 3.1, k: 1, pts: L_('11,270 37,269 45,282 84,294 121,319 158,318 192,335 251,352 268,370 324,371 395,389 460,381 504,367 536,366') },
   { id: 'kelciater', name: 'Jl. Kelurahan Ciater', w: 3.3, k: 1, pts: L_('450,-588 427,-425 405,-421 401,-364 386,-338 369,-268 316,-263 235,-257 193,-243 161,-256') },
@@ -380,10 +381,11 @@ export function buildWorld(scene, q) {
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setIndex(id); if (id.length) { const [a, b, c] = id, X = (i) => p[i * 3], Z = (i) => p[i * 3 + 2]; if ((Z(b) - Z(a)) * (X(c) - X(a)) - (X(b) - X(a)) * (Z(c) - Z(a)) < 0) { for (let i = 0; i < id.length; i += 3) [id[i], id[i + 1]] = [id[i + 1], id[i]]; G.setIndex(id); } } G.computeVertexNormals(); if (0) { for (let i = 0; i < id.length; i += 3) [id[i], id[i + 1]] = [id[i + 1], id[i]]; G.setIndex(id); G.computeVertexNormals(); }
       const cc = new THREE.Color(color), ca = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) ca.set([cc.r, cc.g, cc.b], i); G.setAttribute('color', new THREE.BufferAttribute(ca, 3)); const m = new THREE.Mesh(G, M[mat]); m.receiveShadow = true; scene.add(m); };
     const oy = r.gang ? -.004 : .003 + LEBAR.indexOf(r) * .0006;
-    const rapi = RAPI.has(r.id); if (!r.pave && r.w > 2.6 && !r.gang) { if (rapi) for (const q of [-1, 1]) mk(q * (r.w - .1), q * (r.w + 2.2), .006, 'paving', '#a89f92', 1); else for (const q of [-1, 1]) { mk(q * (r.w - .1), q * (r.w + 1.5), .007, 'concrete', '#7d6a51', 1); mk(q * (r.w + 1.3), q * (r.w + (r.w > 3.6 ? 4.6 : 2.6)), .003, 'concrete', '#6b5a43', 1); } }
-    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' ? 'paving' : 'asphalt', r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.komplek ? '#5a5855' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
+    const rapi = RAPI.has(r.id); if (!r.pave && r.w > 2.6 && !r.gang) { if (rapi) for (const q of [-1, 1]) mk(q * (r.w - .1), q * (r.w + 2.2), .006, 'paving', '#a89f92', 1); else for (const q of [-1, 1]) { mk(q * (r.w - .1), q * (r.w + 1.5), .007, 'concrete', '#8d8070', 1); mk(q * (r.w + 1.3), q * (r.w + (r.w > 3.6 ? 4.6 : 2.6)), .003, 'concrete', '#84735c', 1); } }
+    mk(-r.w, r.w, .012 + oy, r.pave || r.id === 'serpongjaya' ? 'paving' : 'asphalt', r.pave ? '#9b9287' : r.id === 'serpongjaya' ? '#7f786d' : r.komplek ? '#5a5855' : r.id === 'jamat' ? '#7b7d80' : r.id === 'puspitek' ? '#73726f' : r.w < 3 ? '#8a857b' : rapi ? '#55575a' : '#4d4b47', r.gang ? 3 : 0);
     if (r.gang) { for (const q of [-1, 1]) mk(q * (r.w - .08), q * (r.w + .6), .002, 'concrete', '#86765a', 3); const D = (p, a) => { if (!LEBAR.some(o => o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w - .4))) B.frame(p.x, .0075, p.z).geo('asphalt', '#8a857b', CAKRAM, 0, 0, 0, a, 1, a); }; D(r.s[0], r.w); D(r.s[n - 1], r.w); }
     // marka pudar di jalan kampung yang di aslinya memang bergaris
+    if (['jamat', 'puspitek'].includes(r.id)) { const J = r.id === 'jamat', e = J ? .22 : .5, w = J ? '#dcdcd6' : '#b9b7ae'; mk(r.w - e - .11, r.w - e, .018 + oy, 'mark', w, 2); mk(-r.w + e, -r.w + e + .11, .018 + oy, 'mark', w, 2); for (let d = 4; d < r.len - 4; d += J ? 5 : 6.4) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w + 2))) continue; B.frame(p.x, .012 + oy, p.z, Math.atan2(t.x, t.z)).box('mark', w, 0, 0, 0, .11, .01, J ? 2.5 : 2.1); } }
     if (['buaran', 'benda', 'parakan', 'kelciater', 'gangmasjid', 'babakan', 'kelapadua'].includes(r.id)) { const e = r.w < 4 ? .3 : .42; mk(r.w - e, r.w - e + .1, .018 + oy, 'mark', '#a9a79c', 2); mk(-r.w + e - .1, -r.w + e, .018 + oy, 'mark', '#a9a79c', 2); for (let d = 6; d < r.len - 6; d += 6.4) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => Math.hypot(q.x - p.x, q.z - p.z) < o.w + 2))) continue; B.frame(p.x, .012 + oy, p.z, Math.atan2(t.x, t.z)).box('mark', '#b3b1a6', 0, 0, 0, .1, .01, 1.9); } }
     if (r.w >= 4 && (rapi || r.id === 'jamat') && r.id !== 'serpongjaya') { mk(r.w - .35, r.w - .22, .018 + oy, 'mark', '#d9d9d2', 2); mk(-r.w + .22, -r.w + .35, .018 + oy, 'mark', '#d9d9d2', 2); if (rapi) for (let i = 1; i < n - 1; i += 2) { if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => q.distanceTo(r.s[i]) < o.w + 1.5))) continue; const p = r.s[i], a = r.s[i - 1], b = r.s[i + 1]; B.frame(p.x, .012 + oy, p.z, Math.atan2(b.x - a.x, b.z - a.z)).box('mark', '#e6e4da', 0, 0, 0, .13, .01, 2.4); } }
   }
@@ -446,7 +448,7 @@ export function buildWorld(scene, q) {
 
   const KP = titik({ B, S, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, act, NIGHTL, motor: motorParkir, toren, ac, pick, low, FR });
   const X2 = { B, S, ROADS, road, near, along, reserve, free, kios, rnd, tree, place, toren, ac, pick, low, bebas, INTERACT }, KD = titik2(X2, KP);
-  titik3(X2, KP, KD);
+  persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD);
   kawasan({ B, S, along, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, HOUSES, TONE, R, pick, FR, maskAt, low, NIGHTL });
   serpongJaya({ ...X2, lampPost, HOUSES }, KP, KD);
   // ---- bangunan sepanjang jalan ----
