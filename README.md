@@ -61,9 +61,19 @@ public/js/world.js   peta, bangunan, interior
 public/js/chars.js   manusia dan kendaraan
 public/js/data.js    warga, dialog, barang, misi, jadwal  <- paling enak diedit
 public/js/main.js    aturan permainan
+public/js/modelgl.js pemuat model kendaraan
+public/model/        model kendaraan (lihat Kredit)
 test/alur.py         tes alur otomatis (Playwright)
 ```
 
 Volumetric light: berkas matahari (Seimbang dan Cantik) dan sorot lampu jalan/kendaraan (semua mode, memakai instancing).
 
 Tingkat grafik (Hemat, Seimbang, Cantik) ada di layar awal dan menu Setelan. AO aktif di Seimbang (versi ringan) dan Cantik (GTAO). Hemat mematikan AO, pantulan jalan basah, bloom, motion blur, dan color grade.
+
+## Kredit model 3D
+
+| Model | Pembuat | Lisensi |
+|---|---|---|
+| [Poor Model] '09 Aznava 1.5 S ([Sketchfab](https://sketchfab.com/3d-models/poor-model-09-aznava-15-s-e592e92bc25c413db82597da46f9e947)) | untitled.vvti | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Model diubah: bagian digabung dan disederhanakan, logo dilepas, celah panel dan pelat nomor ditambahkan, cat diganti.

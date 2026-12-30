@@ -1,6 +1,7 @@
 // Kendaraan: bodi dari profil samping + potongan melintang; kaca, lampu, gril, garis panel, dan lengkung roda digambar di shader (tajam di jarak berapa pun).
 import * as THREE from 'three';
 import { M, Builder, lerp, clamp } from './core.js';
+import { MODEL, bagian } from './modelgl.js';
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, H = Math.PI / 2;
 function loftZ(rings, seg = 28) { // rings sepanjang z: {z,y0,y1,w,pow}
   const p = [], id = [], s = seg + 1; for (const r of rings) for (let k = 0; k <= seg; k++) { const a = k / seg * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), e = 2 / (r.pow || 5); p.push(Math.sign(c) * Math.abs(c) ** e * r.w * (q > 0 ? 1 - (r.t || 0) * q : 1), (r.y0 + r.y1) / 2 + Math.sign(q) * Math.abs(q) ** e * (r.y1 - r.y0) / 2, r.z); }
@@ -42,7 +43,23 @@ function badan(type, lo) { const key = type + lo; if (badanG[key]) return badanG
 const dicat = (g, c) => { const q = g.clone(), n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); return q; };
 const LITE = { plain: 'paint', metal: 'paint', glow: 'emis', fabric: 'paint' };
 let nomor = 3;
+const catG = {}, PAKAI = { mpv: 'avanza' };
+const warnai = (g, c) => { const q = g.clone(), n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); return q; };
+// pelat nomor putih format baru, 32 nomor dalam satu tekstur
+let platM = null; const platG = [];
+function plat(lebar = .43) { if (typeof document === 'undefined') return null;
+  if (!platM) { const c = document.createElement('canvas'); c.width = 1024; c.height = 768; const x = c.getContext('2d'); for (let i = 0; i < 32; i++) { const X = i % 4 * 256, Y = (i >> 2) * 96; x.fillStyle = '#eceeec'; x.fillRect(X, Y, 256, 96); x.strokeStyle = '#1a1b1c'; x.lineWidth = 4; x.strokeRect(X + 6, Y + 6, 244, 84); x.fillStyle = '#141516'; x.textAlign = 'center'; x.font = '700 46px "Arial Narrow",Arial,sans-serif'; x.fillText(seri(i * 11 + 5), X + 128, Y + 56, 226); x.font = '600 20px Arial,sans-serif'; x.fillText('0' + (1 + i % 9) + '\u00b7' + (28 + i % 4), X + 128, Y + 82); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; platM = new THREE.MeshStandardMaterial({ map: t, roughness: .55 }); }
+  const i = nomor++ % 32; if (!platG[i]) { const g = new THREE.PlaneGeometry(1, .375), u = g.attributes.uv; for (let k = 0; k < 4; k++) u.setXY(k, (i % 4 + u.getX(k)) / 4, 1 - ((i >> 2) + 1 - u.getY(k)) / 8); platG[i] = g; } const m = new THREE.Mesh(platG[i], platM); m.scale.setScalar(lebar); return m; }
+// mobil dari model 3D: badan bercat, bagian lain, lampu, empat roda berputar
+function mobilModel(k, type, color, o) {
+  const lo = o.lite && !o.dekat ? 1 : 0, B = bagian(k, lo), m = MODEL[k].m, d = CARS[type], g = new THREE.Group(), key = k + lo + color, add = (G, mt, p = g) => { const q = new THREE.Mesh(G, mt); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
+  add(catG[key] ||= warnai(B.cat, color), M.paint).userData.cat = 1; add(B.lain, M.paint); if (B.lampu) add(B.lampu, M.emis); if (B.celah) add(B.celah, M.paint).castShadow = false;
+  if (m.plat) { const n0 = nomor; m.plat.forEach(([y, z], i) => { nomor = n0; const p = plat(); if (p) { p.position.set(0, y, z); if (i) p.rotation.y = Math.PI; g.add(p); } }); }
+  const ws = B.pusat.map(p => { const w = new THREE.Group(); w.position.set(...p); const r = add(B.roda, M.paint, w); if (p[0] > 0) r.rotation.y = Math.PI; g.add(w); return w; });
+  const [W, , L] = m.ukuran, h = L / 2, y = .36; g.userData = { type, d, wheels: ws, seat: [[-.36, y + .2, .12], [.36, y + .2, .12], [.36, y + .2, -.85], [-.36, y + .2, -.85]], r: W / 2 + .1, len: h, car: true, wr: m.wr }; return g;
+}
 export function buildCar(type, color, o = {}) {
+  if (MODEL[PAKAI[type]]) return mobilModel(PAKAI[type], type, color, o);
   const d = CARS[type], g = new THREE.Group(), b = new Builder(o.lite && LITE), f = b.frame(0, 0, 0), h = d.L / 2, W = d.W, { g: G, y0 } = badan(type, o.lite ? 1 : 0), dv = !!o.lite;
   for (const s of [-1, 1]) { const mz = d.ws - (d.ws - d.roof[0]) * .36 - .12; f.geo('paint', color, loftZ([{ z: -.075, y0: -.06, y1: .06, w: .075, pow: 4 }, { z: .0, y0: -.075, y1: .075, w: .105, pow: 4 }, { z: .07, y0: -.045, y1: .045, w: .07, pow: 3 }], dv ? 10 : 18), s * (W + .12), d.belt + .1, mz, 1, 1, 1); f.box('plain', '#17191b', s * (W + .02), d.belt + .035, mz, .12, .035, .06); f.box('glass', '#8fa3ad', s * (W + .12), d.belt + .045, mz - .078, .15, .11, .006);
     for (const z of d.wb) f.geo('plain', '#08090a', new THREE.CylinderGeometry(d.wr * 1.16, d.wr * 1.16, .34, dv ? 14 : 26, 1), s * (W - .2), d.wr, z, 1, 1, 1, 0, 0, H); }
