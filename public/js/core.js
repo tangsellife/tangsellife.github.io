@@ -47,9 +47,9 @@ const KIND = {
     C*=.72+.42*n+.22*(g-.5);float patch_=smoothstep(.6,.63,vnoise(P*.16+4.));C*=1.-.24*patch_;
     float cr=abs(vnoise(P*.8+fbm(P*2.)*1.4)-.5);C*=mix(.55,1.,smoothstep(.0,.018,cr));
     H=g2*.35;R+=.1*(g-.5);
-    puddle=smoothstep(.52,.66,vnoise(P*.22+9.))*uWet;`,
+    C*=vec3(1.05,1.,.93);C*=1.-.13*smoothstep(.55,.7,vnoise(vec3(P.x*.05,0.,P.z*.05)+7.));float tr=vnoise(vec3(P.x*.9+P.z*.9,1.,(P.x-P.z)*.03));C*=1.-.1*smoothstep(.6,.8,tr);puddle=smoothstep(.52,.66,vnoise(P*.22+9.))*uWet;`,
   paving: `vec2 q=vWP.xz*vec2(5.,10.);q.x+=.5*mod(floor(q.y),2.);vec2 c=floor(q),e=abs(fract(q)-.5);
-    float edge=smoothstep(.5,.4,max(e.x,e.y+.0));C*=mix(.55,1.,edge)*(.82+.3*h13(vec3(c,3.)))*(.8+.35*fbm(P*.6));H=edge*1.6+vnoise(P*30.)*.4;
+    float jh=smoothstep(26.,7.,length(vWP-cameraPosition));float edge=mix(1.,smoothstep(.5,.4,max(e.x,e.y+.0)),jh);C*=mix(.7,1.,edge)*(1.-.09*(1.-jh))*(.84+.24*h13(vec3(c,3.))*jh+.12*(1.-jh))*(.72+.45*fbm(P*.35));C*=1.-.16*smoothstep(.52,.66,vnoise(P*.21+3.));H=edge*1.6+vnoise(P*30.)*.4;
     puddle=smoothstep(.6,.72,vnoise(P*.25+2.))*uWet*.8;`,
   concrete: `float n=fbm(P*1.1);C*=.78+.4*n;H=vnoise(P*18.)*.6+n;R+=.1*(n-.5);puddle=smoothstep(.6,.7,vnoise(P*.3))*uWet*.6;`,
   roof: `float u=abs(vWN.x)>abs(vWN.z)?vWP.z:vWP.x;float row=vWP.y*5.5;vec2 c=vec2(floor(u*3.6+.5*mod(floor(row),2.)),floor(row));
@@ -184,7 +184,7 @@ export function signUV(key, w, h, draw) {
   const uv = [x / AT, 1 - (y + H2) / AH, (x + W2) / AT, 1 - y / AH]; cache.set(key, uv); signUV.used = rakY; if (typeof window !== 'undefined') window.__papan = [rakY, signUV.kecil, cache.size]; return uv;
 }
 export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {}) {
-  lines = [].concat(lines); const h = Math.round((o.h || 128) * .66), w = Math.round(h * aspect);
+  lines = [].concat(lines); const h = Math.round((o.h || 128) * .58), w = Math.round(h * aspect);
   return signUV(lines.join('|') + bg + fg + aspect, w, h, (c) => {
     c.fillStyle = bg; c.fillRect(0, 0, w, h);
     if (o.stripe) { c.fillStyle = o.stripe; c.fillRect(0, h * .84, w, h * .16); }
@@ -267,6 +267,8 @@ export class Collider {
       p.x = o.x + nx * o.c + nz * o.s; p.z = o.z - nx * o.s + nz * o.c; hit = true;
     } return hit; }
   // hanya bangunan dan tembok tinggi yang menahan kamera; tiang, pohon, dan pagar rendah memudar lewat shader
+  // permukaan datar tertinggi yang bisa diinjak di titik ini (atap mobil, tembok, bak)
+  atap(x, z, ymax, pad = .12) { let h = -1; for (const o of this.near(x, z)) { if (o.y1 > ymax || o.y1 <= h || o.hx * o.hz < .012) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + pad && Math.abs(dx * o.s + dz * o.c) < o.hz + pad) h = o.y1; } return h; }
   tembok(x, y, z, pad = .14) { for (const o of this.near(x, z)) { if (o.y1 - o.y0 < 1.9 || Math.max(o.hx, o.hz) < .6 || y < o.y0 || y > o.y1) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + pad && Math.abs(dx * o.s + dz * o.c) < o.hz + pad) return true; } return false; }
   inside(x, y, z, pad = .12) { for (const o of this.near(x, z)) { if (y < o.y0 || y > o.y1) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + pad && Math.abs(dx * o.s + dz * o.c) < o.hz + pad) return true; } return false; }
 }

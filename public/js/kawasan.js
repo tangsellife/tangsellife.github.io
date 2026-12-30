@@ -45,16 +45,7 @@ export function kawasan(X) {
     for (const q of [-1, 1]) { const f = g.sub(q * 9.6, 0, -3.5); f.box('paving', '#a8563c', 0, 0, 0, 6.4, .14, 10); f.box('grass', '#5f9a39', 0, .1, -1, 4.6, .1, 6.6); kerb(f, -3.2, 3.2, 5.1); for (let z = -5; z < 5; z += 1.2) f.box('plain', (z * 10 | 0) % 24 ? CY : CK, -q * 3.2, 0, z + .6, .2, .17, 1.18); f.col(0, 0, 6.4, 10, .15); }
     const m = g.sub(11.2, 0, -5.4, -.42); m.box('concrete', '#cfcac0', 0, 0, 0, 8.4, .45, 1.6); for (let i = 0; i < 22; i++) m.box('cat', '#f7f7f4', -3.9 + i * .37, .45, 0, .13, 2.7 + Math.sin(i * .42) * .35, .55); m.col(0, 0, 8.4, 1, 3); m.sign(T('Serpong Jaya', '#f7f7f4', '#a3282d', 6), 0, 2.1, .3, 6.6, 1.1); for (const x of [-3, 0, 3]) m.box('emis', '#fff0cf', x, .5, 1, .3, .1, .16); for (let i = 0; i < 12; i++) m.sph('plain', pick(['#e8567a', '#f3b61f', '#f07b22', '#fff']), -4 + i * .72, .3, 1.35, .2, .2, .2);
     for (let i = 0; i < 5; i++) { flag(g, -8 - i * .9, -7.4, ['#d3202a', '#1d5fa8', '#f3b61f', '#1f7a4a', '#d3202a'][i]); }
-    // boulevard: pohon trembesi, median, lampu
-    const r = road('serpongjaya'); for (let i = 5; i < r.s.length - 6; i++) { const p = r.s[i], q = r.s[i + 1], L = Math.hypot(q.x - p.x, q.z - p.z), dx = (q.x - p.x) / L, dz = (q.z - p.z) / L, f = B.frame(p.x, 0, p.z, Math.atan2(dx, dz)); if (false) { f.cbox('concrete', '#c9c5bb', 0, 0, 0, 1.1, .2, L + .1); f.box('grass', '#5f9a39', 0, .16, 0, .85, .08, L); for (let v = -1.4; v < 2; v += 1.1) f.sph('grass', '#4d8a34', 0, .4, v, .38, .32, .42); if (i % 3 === 0) f.sph('plain', '#e8567a', .1, .62, .4, .16, .1, .16); }
-      if (i % 4 === 1) for (const s of [-1, 1]) { const [u, w] = f.w(s * 8.4, 0); if (maskAt(u, w) !== 1) { tree(u, w, 1, .72); reserve(B.frame(u, 0, w), -.6, .6, -.6, .6); } } if (i % 8 === 3) { const [u, w] = f.w(6.6, 0); lampPost(u, w, f.ry - Math.PI / 2, 6); } }
-    // ruko boulevard
-    const NM = [['RUMAH KUE MANIS', 'putih'], ['KLINIK GIGI SENYUM', 'biru'], ['BIMBEL JUARA', 'kuning'], ['KOPI PAGI SORE', 'putih'], ['APOTEK SEHAT JAYA', 'hijau']], N2 = [['SALON AYU', 'putih'], ['PETSHOP PAW', 'kuning'], ['LAUNDRY EXPRESS', 'biru'], ['STUDIO FOTO KITA', 'merah']];
-    const rk = (x, z, l) => { const f = along('serpongjaya', x, z, 10.5); l.forEach(([n, k], i) => { const g2 = f.sub((i - (l.length - 1) / 2) * 5, 0, -1.5); ruko(g2, { w: 5, d: 10, floors: 3, wall: i % 2 ? '#efece6' : '#dcd8d1', name: n, k }); g2.box('wood', '#8a5637', -1.9, 3.7, .1, .5, 7, .12); }); f.box('paving', '#9d968b', 0, .01, 1.2, l.length * 5, .06, 5); }; void NM; void N2; }
-  tembok('serpongjaya', [463, 542], [442, 470], [1, 0], 6.3, 'sengbiru', { pisang: [0, 1, 0], dalam: 5 });
-  tembok('serpongjaya', [447, 482], [432, 398], [1, 0], 7.4, 'semakmerah', { dalam: 1 });
-  // --- cluster The Garden di timur boulevard ---
-  for (const [z, s] of [[428, -1], [428, 1], [470, -1], [470, 1]]) for (let i = 0; i < (low ? 6 : 8); i++) { const f = B.frame(449.5 + i * 7.2, 0, z + s * 4.3, s < 0 ? 0 : Math.PI); if (!free(f, -3.5, 3.5, -13.5, -.3)) continue; modern(f, { t: TONE[(z + (i >> 2)) % 5 | 0], flip: i % 2 }); HOUSES.push({ x: f.w(1.5, .8)[0], z: f.w(1.5, .8)[1], ry: f.ry }); }
+  }
   // sisi utara
 
   resto(pu(417, -1), { w: 15, name: 'AYAM LEVEL', bg: '#d0202c', acc: '#2a2c2f', slo: ['PEDAS?', 'BERANI!'] });

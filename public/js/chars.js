@@ -80,6 +80,7 @@ export class Human {
     else if (a === 'phone') { T.ur = -.75; T.fr = -1.75; T.uzr = .1; T.h = .32; }
     else if (a === 'sweep') { const s = Math.sin(t * 3); T.ul = -.7 + s * .2; T.ur = -.5 + s * .2; T.fl = T.fr = -.7; T.c = .22; T.cy = s * .25; }
     else if (a === 'fall') { hy = .16; hx = -1.5; T.ul = -2; T.ur = -1.6; T.tl = -.3; T.sl = .6; }
+    else if (a === 'panjat') { T.sl = T.sr = -2.75; T.ul = T.ur = -.35; T.uzl = .12; T.uzr = -.12; T.fl = T.fr = -.35; T.tl = -1.15 + Math.sin(this.t * 9) * .35; T.tr = -.2 - Math.sin(this.t * 9) * .35; T.c = .12; }
     else if (a === 'lompat') { T.tl = -.75; T.tr = .2; T.sl = 1.15; T.sr = .6; T.ul = T.ur = -.8; T.uzl = .5; T.uzr = -.5; T.fl = T.fr = -.6; T.c = .08; }
     else if (a === 'makan') { const s = Math.max(0, Math.sin(t * 3.2)); T.ur = -.55 - s * .3; T.fr = -1.55 - s * .5; T.uzr = .12; T.ul = -.45; T.fl = -1.25; T.h = .1 - s * .06; }
     else if (a === 'minum') { T.ur = -1.05; T.fr = -1.95; T.uzr = .14; T.h = -.2 + Math.sin(t * 2) * .04; }
