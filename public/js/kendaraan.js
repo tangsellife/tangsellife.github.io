@@ -1,5 +1,6 @@
 // Kendaraan: bodi dari profil samping + potongan melintang; kaca, lampu, gril, garis panel, dan lengkung roda digambar di shader (tajam di jarak berapa pun).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { M, Builder, lerp, clamp } from './core.js';
 import { MODEL, bagian, matTex, matFoto } from './modelgl.js';
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, H = Math.PI / 2;
@@ -56,7 +57,7 @@ function mobilModel(k, type, color, o) {
   if (B.cat) add(catG[key] ||= warnai(B.cat, color), M.paint).userData.cat = 1; add(B.lain, M.paint); if (B.badan_tex) add(B.badan_tex, matTex(k)); if (B.lampu) add(B.lampu, M.emis); if (B.celah) add(B.celah, M.paint).castShadow = false;
   if (m.plat) { const n0 = nomor; m.plat.forEach(([y, z], i) => { nomor = n0; const p = plat(); if (p) { p.position.set(0, y, z); if (i) p.rotation.y = Math.PI; g.add(p); } }); }
   const ws = B.pusat.map(p => { const w = new THREE.Group(); w.position.set(...p); const r = add(B.roda, M.paint, w); if (p[0] > 0) r.rotation.y = Math.PI; g.add(w); return w; });
-  const [W, , L] = m.ukuran, h = L / 2, y = .36; g.userData = { type, d, wheels: ws, seat: [[-.36, y + .2, .12], [.36, y + .2, .12], [.36, y + .2, -.85], [-.36, y + .2, -.85]], r: W / 2 + .1, len: h, car: true, wr: m.wr, sopir: k === 'angkot' }; return g;
+  const [W, , L] = m.ukuran, h = L / 2, y = .36; g.userData = { type, d, wheels: ws, seat: [[-.36, y + .2, .12], [.36, y + .2, .12], [.36, y + .2, -.85], [-.36, y + .2, -.85]], r: W / 2 + .1, len: h, car: true, wr: m.wr, sopir: k === 'angkot' }; if (o.lod) jauh(g, k, color); return g;
 }
 export function buildCar(type, color, o = {}) {
   const mk = o.model || PAKAI[type]; if (MODEL[mk]) return mobilModel(mk, type, color, o);
@@ -90,12 +91,19 @@ export function buildTruk(color = '#5f9a3f') { const g = new THREE.Group(), b = 
 const JADI = { avanza: 'mpv', lmpv: 'baru', mpv2: 'suv', innova: 'diesel', krista: 'kotak' };
 export const mobilRamai = (m, c, o) => { const g = mobilRamai0(m, c, o); g.userData.kind = JADI[m] || m; g.userData.warna = c; return g; };
 const mobilRamai0 = (m, c, o) => MODEL[m] ? buildCar(m === 'mpv2' || m === 'innova' ? 'suv' : 'mpv', c, { ...o, model: m }) : buildCar(CARS[m] ? m : m === 'mpv2' || m === 'innova' ? 'suv' : 'mpv', c, o);
+// bentuk jauh: seluruh kendaraan jadi satu-dua gambar saja
+const jauhG = {}; function jauh(g, k, color) {
+  const key = k + color; if (!jauhG[key]) { const B = bagian(k, 1), m = MODEL[k].m, paint = [], tex = [], geser = (G, p, balik) => { const q = G.clone(); if (balik) q.rotateY(Math.PI); return q.translate(...p); }, isi = (G, c, p, balik) => { if (!G) return; const q = geser(c ? warnai(G, color) : G, p, balik); (q.attributes.uv ? tex : paint).push(q); };
+    if (m.pusat) for (const [a, p] of [['', [0, 0, 0]], ['stang_', [0, 0, m.PZ]], ['rd_', m.pusat.rd], ['rb_', m.pusat.rb]]) { isi(B[a + 'cat'], 1, p); isi(B[a + 'lain'], 0, p); isi(B[(a || 'badan_') + 'tex'], 1, p); }
+    else { isi(B.cat, 1, [0, 0, 0]); isi(B.lain, 0, [0, 0, 0]); isi(B.badan_tex, 0, [0, 0, 0]); for (const p of B.pusat || []) isi(B.roda, 0, p, p[0] > 0); }
+    jauhG[key] = [paint.length && [mergeGeometries(paint), M.paint], tex.length && [mergeGeometries(tex), m.pusat ? matFoto(k) : matTex(k)], B.lampu && [B.lampu, M.emis]].filter(Boolean); }
+  const J = new THREE.Group(); for (const [G, mt] of jauhG[key]) J.add(new THREE.Mesh(G, mt)); J.visible = false; g.userData.dekat = g.children.slice(); g.userData.jauh = J; g.add(J); }
 // motor dari model 3D: stang ikut belok, dua roda berputar
 function motorModel(k, kind, color, o) {
   const lo = o.lite && !o.dekat ? 1 : 0, B = bagian(k, lo), m = MODEL[k].m, g = new THREE.Group(), st = new THREE.Group(), ws = [];
   const isi = (a, p) => { const put = (G, mt) => { const q = new THREE.Mesh(G, mt); q.castShadow = q.receiveShadow = true; p.add(q); return q; }, w = a ? a + '_' : ''; if (B[w + 'cat']) put(catG[k + lo + w + color] ||= warnai(B[w + 'cat'], color), M.paint).userData.cat = 1; if (B[w + 'lain']) put(B[w + 'lain'], M.paint); const t = B[(a || 'badan') + '_tex']; if (t) { const bd = a[0] !== 'r'; put(bd ? catG[k + lo + w + 't' + color] ||= warnai(t, color) : t, bd ? matFoto(k) : matTex(k)).userData.foto = a[0] !== 'r'; } };
   isi('', g); isi('stang', st); st.position.z = m.PZ; g.add(st); for (const [a, p] of [['rd', st], ['rb', g]]) { const q = new THREE.Group(), c = m.pusat[a]; q.position.set(0, c[1], c[2] - (a === 'rd' ? m.PZ : 0)); isi(a, q); p.add(q); ws.push(q); }
-  g.userData = { type: kind, stang: st, wheels: ws, seat: [[0, .82, -.16], [0, .88, -.6]], r: .42, len: .7, car: false, wr: m.rrd }; return g;
+  g.userData = { type: kind, stang: st, wheels: ws, seat: [[0, .82, -.16], [0, .88, -.6]], r: .42, len: .7, car: false, wr: m.rrd }; if (o.lod) jauh(g, k, color); return g;
 }
 export function buildMotor(color = '#b3261e', kind = 'matic', o = {}) {
   if (MODEL[PAKAIM[kind]] && !o.asli) return motorModel(PAKAIM[kind], kind, color, o);
