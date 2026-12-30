@@ -91,6 +91,7 @@ export class Human {
     else if (a === 'lempar') { hx = 1.15 + Math.sin(t * 5) * .5; hy = .75; T.ul = -2.4 + Math.sin(t * 9) * .4; T.ur = -2.1 - Math.sin(t * 9) * .4; T.uzl = .6; T.uzr = -.6; T.tl = -.5; T.tr = .35; T.sl = .9; T.sr = .5; T.h = -.3; }
     else if (a === 'bangun') { hy = .5; hx = .35; T.c = .5; T.tl = -1.5; T.sl = 1.9; T.tr = -.3; T.sr = 1.5; T.ul = -.8; T.ur = -.9; T.fr = -.7; T.h = .1; }
     else if (a === 'pray') { T.ul = T.ur = -.6; T.fl = T.fr = -1.4; T.uzl = -.25; T.uzr = .25; }
+    if (this.payung && (a === 'walk' || a === 'idle' || a === 'run')) { T.ur = -.75; T.fr = -1.75; T.uzr = .1; }
     if (this.tatap != null) T.hy = this.tatap;
     const k = 1 - Math.exp(-dt * 11), P = this.p; for (const n in T) P[n] = lerp(P[n] ?? T[n], T[n], k); P.y = lerp(P.y ?? hy, hy, k); P.x = lerp(P.x ?? hx, hx, k); const b = this.b;
     const sit = ['sit', 'type', 'drive', 'ride'].includes(a); b[0].position.y = P.y; b[0].rotation.set(P.x, 0, P.hr); b[1].rotation.set(P.c, P.cy, 0); b[2].rotation.set(P.h - P.c * .7, P.hy, a === 'ride' ? -(this.miring || 0) * .5 : 0); b[3].rotation.set(P.ul, 0, P.uzl); b[4].rotation.set(P.ur, 0, P.uzr); b[5].rotation.x = P.fl; b[6].rotation.x = P.fr; b[7].rotation.set(P.tl, 0, sit ? (a === 'ride' && this.diam ? .3 : .08) : 0); b[8].rotation.set(P.tr, 0, sit ? -.08 : 0); b[9].rotation.x = P.sl; b[10].rotation.x = P.sr; this.wajah(dt, a);
