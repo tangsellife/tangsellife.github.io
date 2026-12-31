@@ -300,8 +300,19 @@ async function doAct(a) {
     case 'rintang': { if (G.energi !== undefined && G.energi < 15) { toast('Energi kurang. Istirahat dulu.'); break; } P.anim = 'wave'; P.animT = 2.6; await wait(2500); skip(15); st({ energi: -14, lapar: -6, mood: 9 }); xp(24); Au.sfx.ok(); toast(pick(['Selesai 1 menit 48 detik. Pelatihnya angguk pelan.', 'Lolos semua, celana kotor semua.', 'Nyangkut di jaring sebentar. Tetap dihitung.'])); break; }
     case 'kedai': { const v = await dialog('Kedai Rambat', 'Kopi di balik tirai tanaman', 'Mau pesan apa?', [['Es kopi susu 22rb', 1], ['Nasi goreng 32rb', 2], ['Kentang goreng 20rb', 3]]); const M = { 1: [22000, { energi: 20, mood: 8 }, 'Kopinya pas, tempatnya adem.'], 2: [32000, { lapar: 42, mood: 8 }, 'Nasi gorengnya wangi wajan.'], 3: [20000, { lapar: 22, mood: 7 }, 'Kentangnya masih kriuk.'] }[v]; if (M && pay(M[0])) { skip(20); st(M[1]); toast(M[2]); } break; }
     case 'panah': { P.h = Math.PI; P.anim = 'wave'; P.animT = 1.4; await wait(1300); const n = Math.random(); skip(4); st({ mood: 5, energi: -2 }); xp(n > .8 ? 25 : 8); if (n > .8) Au.sfx.ok(); toast(n > .8 ? 'Tepat di kuning! Anak-anak bersorak.' : n > .35 ? 'Kena lingkaran biru. Lumayan.' : 'Meleset, masuk semak. Pelatihnya pura-pura nggak lihat.'); break; }
-    case 'door:sekolah': if (h < 6.3 || h > 17.5) { toast('Sekolah buka 06.30 sampai 17.30.'); break; } Au.sfx.door(); await go('sekolah', 2400.3, 4.4, Math.PI, 'Sekolah Islam Buaran'); break;
-    case 'door:outsek': Au.sfx.door(); await go('out', 166, 456.6, 0, ''); break;
+    case 'door:sekolah': if (h < 6.3 || h > 17.5) { toast('Sekolah buka 06.30 sampai 17.30.'); break; } Au.sfx.door(); await go('sekolah', 2585.6, 504.6, Math.PI, 'Gedung utama sekolah'); break;
+    case 'door:sd': if (h < 6.3 || h > 17.5) { toast('Sekolah buka 06.30 sampai 17.30.'); break; } Au.sfx.door(); await go('sekolah', 2400.3, 4.4, Math.PI, 'Gedung SD'); break;
+    case 'door:lobi': if (h < 6.3 || h > 17.5) { toast('Sekolah buka 06.30 sampai 17.30.'); break; } Au.sfx.door(); await go('sekolah', 2505, 505.4, Math.PI, 'Lobi sekolah'); break;
+    case 'door:outlobi': Au.sfx.door(); await go('out', 118.5, 521, Math.PI / 2, ''); break;
+    case 'door:aula': Au.sfx.door(); await go('sekolah', 2540, 508.2, Math.PI, 'Auditorium'); break;
+    case 'door:outaula': Au.sfx.door(); await go('sekolah', 2512, 504.6, -Math.PI / 2, ''); break;
+    case 'door:outlab': Au.sfx.door(); await go('out', 166, 458.6, 0, ''); break;
+    case 'pidato': P.anim = 'talk'; P.animT = 3; await wait(2800); skip(15); st({ mood: 12, harmoni: 5, energi: -6 }); xp(18); Au.sfx.ok(); toast(pick(['Tepuk tangan satu auditorium. Kaki masih gemetar.', 'Mic sempat mendengung. Sisanya lancar.', 'Pantunnya kena. Pak kepala sekolah ikut ketawa.'])); break;
+    case 'musik': P.anim = 'talk'; P.animT = 2.6; await wait(2400); skip(20); st({ mood: 13, energi: -4 }); xp(10); toast(pick(['Satu lagu, tiga kunci, semua ikut nyanyi.', 'Drumnya kekencangan. Lab sebelah protes.'])); break;
+    case 'sains': P.anim = 'wave'; P.animT = 2; await wait(1900); skip(15); st({ mood: 7 }); xp(14); toast(pick(['Cairannya berubah biru. Semua bilang wow.', 'Ada busa. Banyak. Ambil pel dulu.'])); break;
+    case 'koding': { const v = await dialog('Pak Dimas', 'Guru informatika', 'Mas orang IT ya? Ini kode anak-anak nggak jalan. Kurang apa di baris print("halo" ?', [['Titik koma', 1], ['Kurung tutup', 2], ['Restart komputernya', 3]]); if (v === 2) { xp(26); st({ mood: 9, harmoni: 4 }); Au.sfx.ok(); toast('Jalan! Anak-anak langsung minta diajarin bikin game.'); } else if (v) { st({ mood: -1 }); toast(v === 3 ? 'Sudah dicoba tiga kali, Mas.' : 'Bukan. Ini Python, kurang kurung tutup.'); } break; }
+    case 'engklek': P.anim = 'wave'; P.animT = 1.6; await wait(1500); skip(8); st({ mood: 9, energi: -4 }); xp(8); toast(pick(['Lompat sampai kotak delapan tanpa injak garis!', 'Injak garis. Anak-anak teriak kompak.'])); break;
+    case 'door:outsek': Au.sfx.door(); await go('out', 157, 480.6, Math.PI, ''); break;
     case 'door:msjgis': await go('sekolah', 2470, 7.2, Math.PI, 'Masjid sekolah'); break;
     case 'door:outmsj': await go('out', 150, 522.4, 0, ''); break;
     case 'salatGis': P.anim = 'pray'; P.animT = 3.4; await wait(3200); skip(12); st({ mood: 13, harmoni: 3, energi: 4 }); toast('Hati lebih tenang.'); break;
@@ -527,7 +538,7 @@ function updAksi(dt) {
 }
 // ================= PESAN MAKAN ONLINE =================
 let kurir = null; const KURIR = ['Pak Wawan', 'Mas Dedi', 'Bang Ucok', 'Mas Andri', 'Pak Nurdin', 'Mbak Tari'];
-const alamat = () => P.area === 'out' ? { x: P.x, z: P.z, t: W.roadName(P.x, P.z) } : P.area === 'home' ? { x: W.FR.home.w(.2, 1.6)[0], z: W.FR.home.w(.2, 1.6)[1], t: 'Rumah kamu' } : { x: P.x, z: P.z, t: P.area === 'office' ? 'Lobi kantor' : P.area === 'sekolah' ? (P.x > 2440 ? 'Masjid sekolah' : 'Sekolah Islam Buaran') : 'Betamart', timer: 1 };
+const alamat = () => P.area === 'out' ? { x: P.x, z: P.z, t: W.roadName(P.x, P.z) } : P.area === 'home' ? { x: W.FR.home.w(.2, 1.6)[0], z: W.FR.home.w(.2, 1.6)[1], t: 'Rumah kamu' } : { x: P.x, z: P.z, t: P.area === 'office' ? 'Lobi kantor' : P.area === 'sekolah' ? (P.x < 2440 ? 'Sekolah Islam Buaran' : P.x < 2490 ? 'Masjid sekolah' : P.x < 2520 ? 'Lobi sekolah' : P.x < 2560 ? 'Auditorium' : 'Lab dan ruang musik') : 'Betamart', timer: 1 };
 function pesanMakan(r, isi, total) {
   const a = alamat(), nm = pick(KURIR), k = { r, isi, total, a, nm, plat: `B ${1000 + Math.random() * 8999 | 0} W${pick([...'ABCDEFGHKLNP'])}${pick([...'ABCDEFGHKLNP'])}`, f: 0, t: 7, s: 0, L: 0 }; let p = a.timer ? [[0, 0], [0, 260]] : W.route(r[3], r[4], a.x, a.z); if (!a.timer) { p[0] = [r[3], r[4]]; } const d = [0]; for (let i = 1; i < p.length; i++) d.push(d[i - 1] + hyp(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); k.p = p; k.d = d; k.L = d[d.length - 1]; k.s = Math.max(0, k.L - 420); G.order = total; kurir = k; save(); toast(`Pesanan masuk ke ${r[1]}`);
 }
