@@ -84,7 +84,12 @@ async def main():
         r=await S(p,"const r=W.road('buaran');P.area='out';t.go;const v=vehs[0];const q=r.curve.getPointAt(.3),g=r.curve.getTangentAt(.3);v.x=q.x+.2;v.z=q.z;v.h=Math.atan2(g.x,g.z);P.x=v.x;P.z=v.z;G.min=430;G.day=0;t.enterVeh(v);for(let i=0;i<500;i++)t.sim(.05);const a=t.NY.on;t.inp.jy=.6;let mx=0;for(let i=0;i<400;i++){t.sim(.05);mx=Math.max(mx,v.v)}t.inp.jy=0;return [a,mx,t.NY.n,t.NY.d,t.NY.p]"); print('   nyelip',r); chk('mode nyelip',r[0] and r[1]>3 and r[3]>15)
         # online
         p2=await start(b,name='Budi',extra=''); await idle(p,1500); await S(p2,"P.area='out';P.x=404;P.z=289"); await S(p,"if(P.veh){P.veh.v=0;t.exitVeh()}P.x=405.5;P.z=288;P.cy=-.9"); await idle(p,2500); chk('dua pemain saling lihat',(await S(p,"return t.others.size")==1) and (await S(p2,"return t.others.size")==1))
-        await S(p,"t.setRain(0)"); await idle(p,600); await p.evaluate("()=>{const m=document.querySelector('#modal:not(.hide) button.p');m&&m.click()}"); await idle(p,400); await p.keyboard.press('t'); await p.keyboard.type('halo dari Buaran'); await p.keyboard.press('Enter'); t0=time.time(); sampai=False; di=''
+        await S(p,"t.setRain(0)"); await idle(p,600); await p.evaluate("()=>{const m=document.querySelector('#modal:not(.hide) button.p');m&&m.click()}"); await idle(p,400)
+        # kejadian acak (ditabrak lalu ganti rugi) boleh muncul: selesaikan dulu dialognya
+        for _ in range(8):
+            if not await p.evaluate("()=>{const d=document.querySelector('#dlg:not(.hide)');if(!d)return false;const b=d.querySelectorAll('button:not(.xx)');b.length?b[0].click():d.querySelector('p')?.click();return true}"): break
+            await idle(p,500)
+        await p.keyboard.press('t'); await p.keyboard.type('halo dari Buaran'); await p.keyboard.press('Enter'); t0=time.time(); sampai=False; di=''
         while time.time()-t0<12 and not sampai:
             await idle(p2,300); sampai=' halo dari Buaran' in await p2.inner_text('#chat')
         di=await p.evaluate("()=>[document.querySelector('#chat').innerText.slice(-80),document.activeElement&&document.activeElement.id,[...document.querySelectorAll('#modal:not(.hide)')].map(e=>e.innerText.slice(0,80)).join()]")
