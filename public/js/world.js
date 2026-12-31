@@ -13,6 +13,7 @@ import { lahan as isiLahan } from './lahan.js';
 import { villa, villaPesan, VILROADS } from './villa.js';
 import { latte, lattePesan } from './latte.js';
 import { kemah, kemahPesan } from './kemah.js';
+import { dalamSekolah } from './sekolah3.js';
 import { lantai2, L2 } from './lantai2.js';
 export { L2 };
 import { jalur } from './jalur.js';
@@ -52,7 +53,7 @@ export const ROADS = [
   { id: 'babakan', name: 'Jl. AMD Babakan Pocis', w: 3.4, k: 1, pts: L_('519,571 539,659 549,737 539,827 548,886') },
   { id: 'kelapadua', name: 'Gg. Kelapa Dua', w: 3, k: 1, pts: L_('384,569 387,640 382,707 404,756') },
   { id: 'damai', name: 'Jl. Damai', w: 2.8, k: 1, pts: L_('338,567 335,551 334.5,541') },
-  { id: 'gis', name: 'Jalan Masuk Sekolah', w: 3, pave: 1, k: 1, pts: L_('147,565 147,556 144,541 138.5,526 132.5,495 129,462') },
+  { id: 'gis', name: 'Jalan Masuk Sekolah', w: 3, k: 1, pts: L_('147,565 147,556 144,541 137.6,526 128.9,495 127.6,462') },
   { id: 'garden1', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[434, 455], [444, 454.5], [448.5, 449], [449, 440], [449, 431]] },
   { id: 'garden2', name: 'Cluster The Garden', w: 3, pave: 1, pts: [[449, 431], [478, 431], [508, 431]] },
   { id: 'garden3', name: 'The Garden III', w: 3, pave: 1, pts: [[508, 431], [513, 424.5], [513.5, 408], [506, 398.5], [480, 397.6], [452, 397.6]] },
@@ -119,7 +120,7 @@ export function terrainH(x, z) { const w = wet(x, z); if (w <= 0) return 0; cons
 export const groundH = (x, z) => (Math.abs(x) > H || maskAt(x, z) === 1 || maskAt(x, z) === 2) ? 0 : terrainH(x, z);
 
 // ---------- area interior (ditempatkan jauh dari peta) ----------
-export const AREA = { home: { x: 2000, y: 0, z: 0 }, mart: { x: 2200, y: 0, z: 0 }, office: { x: 3300, y: 60, z: 0 }, train: { x: 2700, y: 0, z: 0 } };
+export const AREA = { home: { x: 2000, y: 0, z: 0 }, mart: { x: 2200, y: 0, z: 0 }, office: { x: 3300, y: 60, z: 0 }, train: { x: 2700, y: 0, z: 0 }, sekolah: { x: 2400, y: 0, z: 0 } };
 export const PLACES = {}; // id → {x,z,name,type}
 const place = (id, x, z, name, type = 'poi') => (PLACES[id] = { id, x, z, name, type });
 export const INTERACT = []; // titik interaksi
@@ -592,7 +593,7 @@ function grass(scene, n) {
 }
 
 // ---------- interior ----------
-export const LIGHTS = { home: [], mart: [], office: [], train: [] };
+export const LIGHTS = { home: [], mart: [], office: [], train: [], sekolah: [] };
 function room(f, w, d, h, wall, floor, fmat = 'tile', win = [], cat = 'cat', buka) {
   f.box(fmat, floor, 0, -.1, 0, w, .1, d); f.box(cat, '#fbfaf7', 0, h, 0, w + .4, .15, d + .4);
   for (const [x, z, sx, sz, id] of [[0, -d / 2, w, .2, 'n'], [0, d / 2, w, .2, 's'], [-w / 2, 0, .2, d, 'w'], [w / 2, 0, .2, d, 'e']]) { if (id === 'e' && buka) { const [a, b, t] = buka; f.cbox(cat, wall, x, 0, (-d / 2 + a) / 2, sx, h, a + d / 2); f.cbox(cat, wall, x, 0, (b + d / 2) / 2, sx, h, d / 2 - b); f.box(cat, wall, x, t, (a + b) / 2, sx, h - t, b - a); continue; } if (win.includes(id)) { const L = Math.max(sx, sz), al = sx > sz; f.box(cat, wall, x, 0, z, sx, .9, sz); f.box(cat, wall, x, h - .5, z, sx, .5, sz); for (let k = 0; k <= Math.round(L / 3); k++) { const o = -L / 2 + k * L / Math.round(L / 3); f.box('plain', '#dfe3e2', al ? o : x, .9, al ? z : o, al ? .12 : .16, h - 1.4, al ? .16 : .12); } f.col(x, z, sx, sz, h); } else f.cbox(cat, wall, x, 0, z, sx, h, sz); }
@@ -694,7 +695,7 @@ function interiors() {
     f.cyl('plain', '#d9c39a', -6.05, 0, -1.95, .2, .46, 16, 1.2); f.sph('fabric', '#5f7f9c', -6.05, .48, -1.95, .19, .1, .19); f.sph('fabric', '#c98a8a', -5.98, .5, -1.9, .12, .08, .12); for (const [x, z, c] of [[.95, 4.2, '#2f5a8a'], [1.07, 4.22, '#2f5a8a'], [-.12, 4.25, '#b3565f'], [-.23, 4.22, '#b3565f'], [1.3, 4.3, '#e2912e'], [1.38, 4.32, '#e2912e']]) { f.box('plain', c, x, .004, z, .085, .02, .24); f.box('plain', '#24272a', x, .024, z - .05, .09, .025, .02); } f.rod('wood', '#c79a68', [2.02, .12, -1.2], [2.1, 1.35, -1.27], .013, 6); f.geo('plain', '#c4502f', boxG, 2.01, .08, -1.19, .24, .14, .05);
     for (const [x, z, c, s] of [[-3.2, 1.2, '#c4323a', .06], [-3.05, 1.36, '#2f7fb0', .06], [-3.3, 1.42, '#e2b23a', .06], [-3.12, 1.55, '#4f9a5a', .06]]) f.box('plain', c, x, .038, z, s * 1.6, s, s, x * 3); { const g = f.sub(-2.9, .038, 3, .6); g.box('plain', '#c4323a', 0, .03, 0, .1, .05, .22); g.box('plain', '#23272a', 0, .08, -.01, .08, .035, .1); for (const x of [-.055, .055]) for (const z of [-.07, .07]) g.geo('plain', '#17191b', new THREE.CylinderGeometry(.028, .028, .02, 10), x, .03, z, 1, 1, 1, 0, 0, Math.PI / 2); }
     f.box('fabric', '#c98a4a', -5.72, .435, 2.75, .7, .03, .5); f.box('fabric', '#b3763c', -5.36, .16, 2.75, .02, .3, .5); f.box('plain', '#6fa3b0', -4.4, .42, 2.28, .22, .09, .12, .4); f.box('fabric', '#fff', -4.4, .51, 2.28, .06, .05, .03, .4); f.box('plain', '#17191b', -3.85, .425, 1.85, .05, .02, .17, .5); for (const [x, z, ry] of [[-3.7, -1.32, 0], [1.98, -1.32, 0], [-6.39, .2, Math.PI / 2]]) { const g = f.sub(x, 1.2, z, ry); g.box('plain', '#f7f6f2', 0, 0, .01, .13, .085, .012); g.box('plain', '#c9c7c0', 0, .02, .018, .05, .045, .006); }
-    act('door:out', A.x + .4, 0, A.z + 4.4, 'Keluar rumah', 1.5, 'home'); act('kerja', A.x - 1.2, 0, A.z - 3.6, 'Buka laptop kerja', 1.5, 'home'); act('tidur', A.x - 3.6, 0, A.z - 3.6, 'Tidur', 1.4, 'home'); act('makan', A.x + 2.4, 0, A.z + 2.6, 'Meja makan', 1.4, 'home'); act('masak', A.x + 5.3, 0, A.z + 2.1, 'Masak', 1.3, 'home'); act('tv', A.x - 2.2, 0, A.z + 3.7, 'Nonton TV', 1.4, 'home'); act('sapu', A.x - .2, 0, A.z + .6, 'Beberes rumah', 1.1, 'home'); lantai2({ B, A, room, monitor, act, LIGHTS, pick, LOT }); }
+    act('door:out', A.x + .4, 0, A.z + 4.4, 'Keluar rumah', 1.5, 'home'); act('kerja', A.x - 1.2, 0, A.z - 3.6, 'Buka laptop kerja', 1.5, 'home'); act('tidur', A.x - 3.6, 0, A.z - 3.6, 'Tidur', 1.4, 'home'); act('makan', A.x + 2.4, 0, A.z + 2.6, 'Meja makan', 1.4, 'home'); act('masak', A.x + 5.3, 0, A.z + 2.1, 'Masak', 1.3, 'home'); act('tv', A.x - 2.2, 0, A.z + 3.7, 'Nonton TV', 1.4, 'home'); act('sapu', A.x - .2, 0, A.z + .6, 'Beberes rumah', 1.1, 'home'); lantai2({ B, A, room, monitor, act, LIGHTS, pick, LOT }); dalamSekolah({ B, room, monitor, act, LIGHTS, STAF, pick }); }
   // MINIMARKET
   { const A = AREA.mart, f = B.frame(A.x, A.y, A.z); room(f, 13, 12, 3.2, '#f4f4f0', '#eceae4'); LIGHTS.mart.push([A.x - 3, 3, A.z], [A.x + 3, 3, A.z], [A.x, 3, A.z - 4], [A.x, 3, A.z + 4]); f.box('plain', '#d3202a', 0, 2.5, -5.88, 13, .3, .05); f.box('plain', '#f3c31c', 0, 2.35, -5.88, 13, .15, .05); f.box('plain', '#1f5fb0', 0, 2.8, -5.88, 13, .4, .05);
     const cs = ['#d93d2b', '#f1b51c', '#2b7bd1', '#2f9e4f', '#e86fa0', '#f07b22', '#6a3fb5', '#f5f5f0', '#7a4a28', '#13a5a0']; for (const x of [-3.6, -.8, 2]) { f.cbox('metal', '#e8ebec', x, 0, -.8, .9, .1, 6); f.box('metal', '#dfe3e5', x, 0, -.8, .06, 1.6, 6); f.col(x, -.8, .9, 6, 1.6); for (const s of [-1, 1]) for (let y = 0; y < 4; y++) { f.box('metal', '#e8ebec', x + s * .24, .12 + y * .38, -.8, .42, .03, 6); let z = -3.7; while (z < 2.1) { const c = pick(cs), w = .1 + R() * .12, h = .16 + R() * .14; for (let k = 0; k < 3 && z < 2.1; k++) { f.box('plain', c, x + s * .28, .15 + y * .38, z, .26, h, w); z += w + .015; } } } }

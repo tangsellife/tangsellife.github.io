@@ -2,8 +2,9 @@
 // gedung kelas dua lantai berpilar biru mengelilingi lapangan, dan kolam renang. Mengikuti rekaman warga dan video sekolahnya.
 import * as THREE from 'three';
 import { boxG, textSign } from './core.js';
-import { STAF } from './world.js';
+import { STAF, ROADS } from './world.js';
 import { kampus2 } from './kampus2.js';
+import { sekolah3, tamanJalan } from './sekolah3.js';
 const LIM = (() => { const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).toNonIndexed(); g.translate(0, .5, 0); g.computeVertexNormals(); return g; })();
 const pol1 = (p) => new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)))), poli = (p) => ({ 1: pol1(p), '-1': pol1(p.map(([x, y]) => [-x, y])) });
 const LAYAR = [[.05, 6.4], [1.2, 1.9], [.72, .35], [-.55, .35], [-1.12, 1.75]], KIRI = poli([[-.02, 5.7], [-.2, 2.35], [-.86, 1.9]]), KANAN = poli([[.16, 5.5], [.95, 2.05], [.1, 2.3]]), SAY = poli(LAYAR), LJR = [0, 1, 2].map(k => poli([[-.92 + k * .5, 1.55 - k * .1], [-.66 + k * .5, 1.72 - k * .08], [-.2 + k * .42, .45], [-.44 + k * .42, .45]]));
@@ -51,6 +52,6 @@ export function sekolah(X, spanduk) {
   // kolam renang di belakang gedung
   { const f = B.frame(157, 0, 474.5); if (bebas(f, -9, 9, -5.4, 5.4)) { f.box('tile', '#cfc8b8', 0, 0, 0, 17.6, .12, 10.4); f.box('tile', '#5fc4e0', 0, .02, 0, 12.6, .115, 6.2); f.box('marmer', '#8fdcee', 0, .1, 0, 12.4, .045, 6); for (let k = -2; k <= 2; k++) f.box('plain', '#2f7fae', 0, .148, k * 1.15, 11.6, .004, .1); for (const [a, b, c, d] of [[0, 3.2, 13, .4], [0, -3.2, 13, .4], [6.4, 0, .4, 6.8], [-6.4, 0, .4, 6.8]]) f.box('tile', '#f1efe6', a, .1, b, c, .1, d); f.col(0, 0, 12.4, 6, .5); for (const s of [-.28, .28]) { f.rod('metal', '#d5d9db', [5.6 + s, .1, 3.5], [5.6 + s, 1, 3.2], .025, 6); f.rod('metal', '#d5d9db', [5.6 + s, 1, 3.2], [5.6 + s, .1, 2.8], .025, 6); } for (let u = -8.6; u <= 8.7; u += 2.9) f.box('concrete', '#8f887a', u, 0, -5.2, .22, 1.7, .22); f.cbox('concrete', '#7d6a58', 0, 0, -5.2, 17.4, 1.5, .1); for (const x of [-7.6, 7.6]) { f.cyl('metal', '#d5d9db', x, .1, 3.8, .035, 2.4, 6); f.geo('fabric', '#2b7bd1', new THREE.ConeGeometry(1.3, .6, 8), x, 2.6, 3.8, 1, 1, 1); f.cbox('plain', '#f1f1ee', x, .1, 2.4, .6, .35, 1.6); } reserve(f, -9, 9, -5.4, 5.4); } }
   // parkir motor, pohon, papan pendaftaran, murid dan guru
-  const pr = B.frame(133.4, 0, 498); for (let k = 0; k < 7; k++) pr.box('mark', '#d9d6cc', 0, .02, -9 + k * 3, 4, .01, .08); for (let z = 466; z < 540; z += 9) for (const x of [127, 141.5]) if (z > 520 || x < 130) tree(x + (z > 520 ? 5 : 0), z, z % 2 ? 2 : 0, .85);
-  for (const [x, z, id, an, h] of [[155, 500, 'bocah', 'idle', 1], [156.4, 501, 'adik', 'idle', -1.6], [152, 491.6, 'ibu3', 'talk', 1.4], [153.2, 491.6, 'polo', 'idle', -1.5], [150.6, 521.6, 'haji', 'idle', 0], [147.4, 556.4, 'satpam', 'idle', .4], [165, 492, 'adik', 'idle', .3]]) STAF.push({ x, z, h, id, anim: an }); place('gis', 146, 550, 'Sekolah Islam Buaran', 'school'); kampus2({ ...X, STAF }, spanduk, semakR);
+  for (let z = 529; z < 540; z += 9) for (const x of [127, 141.5]) if (z > 520 || x < 130) tree(x + (z > 520 ? 5 : 0), z, z % 2 ? 2 : 0, .85);
+  for (const [x, z, id, an, h] of [[155, 500, 'bocah', 'idle', 1], [156.4, 501, 'adik', 'idle', -1.6], [152, 491.6, 'ibu3', 'talk', 1.4], [153.2, 491.6, 'polo', 'idle', -1.5], [150.6, 521.6, 'haji', 'idle', 0], [147.4, 556.4, 'satpam', 'idle', .4], [165, 492, 'adik', 'idle', .3]]) STAF.push({ x, z, h, id, anim: an }); place('gis', 146, 550, 'Sekolah Islam Buaran', 'school'); sekolah3({ ...X, STAF, ROADS }); kampus2({ ...X, STAF }, spanduk, semakR); tamanJalan({ ...X, ROADS, STAF }); X.act('door:sekolah', 166, 0, 453.8, 'Masuk gedung sekolah', 1.7); X.act('door:msjgis', 150, 0, 519.7, 'Masuk masjid', 1.8);
 }
