@@ -10,6 +10,7 @@ import { persis } from './persis.js';
 import { titik3 } from './titik3.js';
 import { serpongJaya } from './serpongjaya.js';
 import { lahan as isiLahan } from './lahan.js';
+import { villa, villaPesan, VILROADS } from './villa.js';
 import { massa } from './massa.js';
 import { mobilParkir, parkirMotor } from './mobilparkir.js';
 import { GANG } from './gang.js';
@@ -72,6 +73,7 @@ export const ROADS = [
   { id: 'cl1', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 247], [348, 247], [348, 287]], sharp: 1 },
   { id: 'cl2', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 327], [348, 327], [348, 287]], sharp: 1 },
 ];
+ROADS.push(...VILROADS);
 GANG.forEach((g, i) => [3, 4, 47, 58].includes(i) || ROADS.push({ id: 'g' + i, name: g.name, w: 2.3, gang: 1, k: 1, pts: g.pts, komplek: /Simfoni/.test(g.name) })); // komplek: diisi serpongjaya.js
 export const LOT = []; // kavling klaster rumah pemain; rumahnya dibangun di klaster.js
 export const CL = { x: 268, z: 172 }; // geseran denah cluster
@@ -415,7 +417,7 @@ function petak(mk, q) { const v = q(), coba = (w, d, fn) => { const f = mk(w); r
 function lahan(f, w, d, q) { f.cbox('concrete', '#8d8578', 0, 0, 0, w, .4, .18); for (let x = -w / 2; x <= w / 2; x += .4) f.box('metal', '#5a4a3f', x, .4, 0, .03, .95, .03); for (const y of [.6, 1.25]) f.box('metal', '#5a4a3f', 0, y, 0, w, .04, .04); for (let i = 0; i < w * d / 26; i++) tree(...f.w((q() - .5) * (w - 1.5), -1.5 - q() * (d - 2)), pick([0, 0, 1, 4, 4, 3], q), .8 + q() * .6); reserve(f, -w / 2, w / 2, -d, .3); }
 const CAKRAM = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
 export function buildWorld(scene, q) {
-  const low = q === 0; HEMAT = low;
+  const low = q === 0; HEMAT = low; let VX; villaPesan(B, reserve);
   // tanah
   const c1 = new THREE.Color('#62743a'), c2 = new THREE.Color('#7a6a3f'), c = new THREE.Color(), NT = 10, TS = N / NT;
   const tile = (cx, cz, seg) => { const g = new THREE.PlaneGeometry(TS, TS, seg, seg).rotateX(-Math.PI / 2).translate(cx, 0, cz), P = g.attributes.position, C = new Float32Array(P.count * 3), nn = g.attributes.normal; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), h = seg > 2 ? terrainH(x, z) : 0; P.setY(i, h - (seg > 2 ? .05 : .4)); c.copy(c1).lerp(c2, clamp(-h * .5, 0, 1)); C.set([c.r, c.g, c.b], i * 3); if (h < 0) { const e = 1.5, nx = terrainH(x - e, z) - terrainH(x + e, z), nz = terrainH(x, z - e) - terrainH(x, z + e), L = Math.hypot(nx, 2 * e, nz); nn.setXYZ(i, nx / L, 2 * e / L, nz / L); } } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); const m = new THREE.Mesh(g, M.grass); m.receiveShadow = true; m.userData.tile = 1; scene.add(m); return m; };
@@ -440,7 +442,7 @@ export function buildWorld(scene, q) {
     if (r.w >= 4 && (rapi || r.id === 'jamat') && r.id !== 'serpongjaya') { mk(r.w - .35, r.w - .22, .018 + oy, 'mark', '#d9d9d2', 2); mk(-r.w + .22, -r.w + .35, .018 + oy, 'mark', '#d9d9d2', 2); if (rapi) for (let i = 1; i < n - 1; i += 2) { if (ROADS.some(o => o !== r && !o.gang && o.s.some(q => q.distanceTo(r.s[i]) < o.w + 1.5))) continue; const p = r.s[i], a = r.s[i - 1], b = r.s[i + 1]; B.frame(p.x, .012 + oy, p.z, Math.atan2(b.x - a.x, b.z - a.z)).box('mark', '#e6e4da', 0, 0, 0, .13, .01, 2.4); } }
   }
   for (const o of PJ.values()) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); G.setIndex(o.i); const m = new THREE.Mesh(G, M[o.mat]); m.receiveShadow = true; scene.add(m); }
-  if (!low) for (const r of ROADS) if (!r.pave && !r.gang && !RAPI.has(r.id) && r.w < 3.6 && r.w > 2.6) for (const sd of [-1, 1]) for (let d = 3; d < r.len - 3; d += 1.25) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len), o = sd * (r.w + .5), x = p.x - t.z * o, z = p.z + t.x * o; if (core(x, z) > 420 || maskAt(p.x - t.z * sd * (r.w + 1.6), p.z + t.x * sd * (r.w + 1.6)) === 1) continue; B.frame(x, 0, z, Math.atan2(t.x, t.z)).box('concrete', (d * 4 | 0) % 3 ? '#9a9488' : '#8a8479', 0, 0, 0, .8, .07 + (d * 7 | 0) % 3 * .012, 1.16); }
+  if (!low) for (const r of ROADS) if (!r.pave && !r.gang && !RAPI.has(r.id) && r.w < 3.6 && r.w > 2.6) for (const sd of [-1, 1]) for (let d = 3; d < r.len - 3; d += 1.25) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len), o = sd * (r.w + .5), x = p.x - t.z * o, z = p.z + t.x * o; if (core(x, z) > 420 || Math.hypot(x - 502, z - 214) < 8 || maskAt(p.x - t.z * sd * (r.w + 1.6), p.z + t.x * sd * (r.w + 1.6)) === 1) continue; B.frame(x, 0, z, Math.atan2(t.x, t.z)).box('concrete', (d * 4 | 0) % 3 ? '#9a9488' : '#8a8479', 0, 0, 0, .8, .07 + (d * 7 | 0) % 3 * .012, 1.16); }
   // jembatan kecil: pagar di tepi jalan yang melintasi kali
   for (const r of ROADS) { if (r.pave) continue; let on = null; const close = (e) => { const a = r.s[on], b = r.s[e], L = Math.hypot(b.x - a.x, b.z - a.z) + 5, f = B.frame((a.x + b.x) / 2, 0, (a.z + b.z) / 2, Math.atan2(b.x - a.x, b.z - a.z)); for (const q of [-1, 1]) { f.cbox('concrete', '#c9c4b8', q * (r.w + (r.gang ? .5 : 2.3)), 0, 0, .28, .95, L); f.box('metal', '#2b6e4b', q * (r.w + (r.gang ? .5 : 2.3)), 1.08, 0, .08, .08, L); } f.box('concrete', '#8f8b83', 0, -.75, 0, r.w * 2 + (r.gang ? 1.2 : 4.8), .7, L); on = null; }; for (let i = 0; i < r.s.length; i++) { const w = wet(r.s[i].x, r.s[i].z) > .1; if (w && on == null) on = i; if (!w && on != null) close(i); } }
   // rel KRL mengikuti lengkung asli
@@ -499,6 +501,7 @@ export function buildWorld(scene, q) {
 
   const KP = titik({ B, S, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, act, NIGHTL, motor: motorParkir, toren, ac, pick, low, FR });
   const X2 = { B, S, ROADS, road, near, along, reserve, free, kios, rnd, tree, place, toren, ac, pick, low, bebas, INTERACT }, KD = titik2(X2, KP);
+  VX = { ...X2, parkir: KP.parkir, mobil: KD.mobil };
   persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD);
   kawasan({ B, S, along, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, HOUSES, TONE, R, pick, FR, maskAt, low, NIGHTL });
   serpongJaya({ ...X2, lampPost, HOUSES, STAF }, KP, KD);
@@ -521,6 +524,7 @@ export function buildWorld(scene, q) {
   // kampung padat di belakang jalan utama (area Puspiptek - Haji Jamat)
   for (let i = 0, n = 0; i < 6000 && n < (low ? 110 : 330); i++) { const x = 20 + R() * 760, z = 190 + R() * 540, f = B.frame(x, 0, z, Math.round(R() * 4) * Math.PI / 2 + (R() - .5) * .16), w = 7 + R() * 2.4, fl = R() < .3 ? 2 : 1; if (!free(f, -w / 2 - .4, w / 2 + .4, -10.6, .4)) continue; house(f, { w, d: 10.4, floors: fl, wall: pick(WALL), roof: pick(ROOF), lite: true, belakang: 1 }); n++; if (R() < .5) { const [u, v] = f.w(w / 2 + 1.5, -3); if (!maskAt(u, v)) tree(u, v, pick([0, 0, 3, 2]), .7 + R() * .4); } }
   isiGang(low);
+  villa({ ...VX, scene, STAF, HOUSES, lampPost });
   mobilParkir(scene, low);
   isiLahan({ B, ROADS, reserve, free, rnd, tree, pick, low, STAF });
   massa({ B, scene, ROADS, bebas: free, reserve, low, tree });
@@ -563,7 +567,7 @@ export function buildWorld(scene, q) {
 const RAPIH = new Set(['pahlawan', 'ciater', 'serpong', 'soetopo', 'tekno', 'arya', 'kencana', 'wana', 'serpongjaya', 'puspa', 'lingkar', 'lingkarp']);
 function serakan(scene, n) {
   const t = new THREE.DataTexture(new Uint8Array(mask.map((v, i) => { const x = i % N - H, z = (i / N | 0) - H; return wet(x, z) > -.05 ? 0 : [120, 26, 210, 70][v]; })), N, N, THREE.RedFormat); t.needsUpdate = true; const S = 34, c = new THREE.Color(), rr = rnd(771);
-  const liar = new Uint8Array(N * N); for (const r of ROADS) { if (r.pave || RAPIH.has(r.id)) continue; for (let d = 2; d < r.len - 2; d += .8) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); for (const s of [-1, 1]) for (const o of [r.gang ? .7 : 1.7, 2.4, 3.2]) { const k = mi(p.x - t.z * s * (r.w + o), p.z + t.x * s * (r.w + o)); if (k >= 0 && mask[k] !== 1) liar[k] = r.gang ? 60 : 190; } } }
+  const liar = new Uint8Array(N * N); for (const r of ROADS) { if (r.pave || RAPIH.has(r.id)) continue; for (let d = 2; d < r.len - 2; d += .8) { const p = r.curve.getPointAt(d / r.len), t = r.curve.getTangentAt(d / r.len); for (const s of [-1, 1]) for (const o of [r.gang ? .7 : 1.7, 2.4, 3.2]) { const k = mi(p.x - t.z * s * (r.w + o), p.z + t.x * s * (r.w + o)); if (k >= 0 && mask[k] !== 1 && mask[k] !== 3) liar[k] = r.gang ? 60 : 190; } } }
   const t2 = new THREE.DataTexture(liar, N, N, THREE.RedFormat); t2.needsUpdate = true; const rumpun = new THREE.BufferGeometry(); { const p = [], nn = []; for (let k = 0; k < 9; k++) { const a = k * 2.4 + rr(), l = .22 + rr() * .4, h = .65 + rr() * .6, x = Math.cos(a) * .08, z = Math.sin(a) * .08; p.push(x - Math.sin(a) * .035, 0, z + Math.cos(a) * .035, x + Math.sin(a) * .035, 0, z - Math.cos(a) * .035, Math.cos(a) * l, h, Math.sin(a) * l); for (let j = 0; j < 3; j++) nn.push(0, 1, 0); } rumpun.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); rumpun.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); }
   const daun = new THREE.BufferGeometry(); daun.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.5, .24, .13, 0, 0, .03, .5, -.24, .13, 0], 3)); daun.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); daun.setIndex([0, 3, 1, 1, 3, 2]); const batu = new THREE.IcosahedronGeometry(.5, 0);
   for (const [G, jml, L, a, b, kind] of [[daun, n, ['#8a6a34', '#a5813c', '#6f5a2c', '#7d7a35', '#94512a', '#b59a4c'], .1, .13, 'leaf'], [batu, n * .55 | 0, ['#8d877b', '#a39c8e', '#6f6a61', '#b5ada0', '#7a6a58'], .03, .08, 'plain'], [rumpun, n * 2.4 | 0, ['#5f7f2e', '#74903a', '#86924a', '#4f6e2a', '#9a9850'], .16, .3, 'liar']]) {
