@@ -167,6 +167,7 @@ body:has(#dlg:not(.hide)) #touch,body:has(#modal:not(.hide)) #touch,body:has(#hp
 /* HP rebah: semua aplikasi langsung kelihatan */
 @media(max-height:560px){#hp{width:min(640px,78vw);height:calc(100vh - 34px);border-radius:32px}#hp header::after{display:none}#hp.rumah footer{display:none}.wjam{display:flex;align-items:baseline;gap:12px;padding:0 4px 2px;text-align:left}.wjam b{font-size:34px;font-weight:600}.wjam span{margin:0}.wjam small{margin-left:auto}#hp .apps{grid-template-columns:repeat(8,1fr);gap:12px 2px;padding-top:12px}#hp .apps button{min-height:74px;font-size:11px;gap:5px}#hp .apps span{width:50px;height:50px;border-radius:14px}#hp#hp footer button{min-height:40px}}
 @media(orientation:portrait){.touch #toast{top:calc(max(12px,env(safe-area-inset-top)) + 254px)}}
+@media(orientation:portrait) and (max-width:560px){#big{top:39%;font-size:30px;padding:0 18px}#big small{font-size:16px;margin-top:5px}}
 @media(orientation:landscape){.touch #bars{left:calc(max(14px,env(safe-area-inset-left)) + 128px);top:max(12px,env(safe-area-inset-top));gap:4px 8px;padding:6px 10px 6px 7px}}
 body:has(#modal:not(.hide)) #dlg{visibility:hidden}
 @media(max-height:560px){#hp .apps{gap:18px 2px;padding-top:18px}#hp .apps span{width:54px;height:54px}}

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { VHEAD, VERT, FHEAD, KULIT, LAMPU } from './wajah.js';
 import { VM, VMV, FM, MOBIL, KACA } from './cat_mobil.js';
 
-export const U = {
+export const U = { uNoise: { value: null },
   uFok: { value: new THREE.Vector4() }, uPudar: { value: 0 },
   uTime: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 },
   uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
@@ -22,11 +22,14 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const angLerp = (a, b, t) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; };
 
+export const NOISE_TEX = (() => { const n = 64, d = new Uint8Array(n * n * n); let s = 20240517; for (let i = 0; i < d.length; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; d[i] = s >>> 24; } const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
+// lampu yang padam (siang hari) tidak ikut dihitung per piksel
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight, geometryPosition/g, 'if ( directLight.visible ) RE_Direct( directLight, geometryPosition');
 export const NOISE = /* glsl */`
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
- mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}
+uniform highp sampler3D uNoise;
+// kisi acak disimpan di tekstur 64x64x64: satu ambilan menggantikan delapan hash per titik, jauh lebih ringan di HP
+float vnoise(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture(uNoise,(i+f+.5)*.015625).r;}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+7.1;a*=.5;}return s;}
 `;
 
