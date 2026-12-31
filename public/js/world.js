@@ -19,6 +19,7 @@ export { L2 };
 import { jalur } from './jalur.js';
 import { massa } from './massa.js';
 import { mobilParkir, parkirMotor } from './mobilparkir.js';
+import { ampera, depanSekolah } from './ampera.js';
 import { GANG } from './gang.js';
 
 const V = (x, z) => new THREE.Vector3(x, 0, z);
@@ -80,7 +81,7 @@ export const ROADS = [
   { id: 'cl2', name: 'Ciater Jaya Residence', w: 3, pave: 1, pts: [[460, 287], [460, 327], [348, 327], [348, 287]], sharp: 1 },
 ];
 ROADS.push(...VILROADS);
-GANG.forEach((g, i) => [3, 4, 47, 58].includes(i) || ROADS.push({ id: 'g' + i, name: g.name, w: 2.3, gang: 1, k: 1, pts: g.pts, komplek: /Simfoni/.test(g.name) })); // komplek: diisi serpongjaya.js
+GANG.forEach((g, i) => [3, 4, 47, 58].includes(i) || ROADS.push({ id: 'g' + i, name: g.name, w: i === 2 ? 3 : 2.3, gang: 1, k: 1, pts: i === 2 ? [...g.pts, ...L_('193,328 194.6,310 195.4,297')] : g.pts, komplek: /Simfoni/.test(g.name) })); // komplek: diisi serpongjaya.js
 export const LOT = []; // kavling klaster rumah pemain; rumahnya dibangun di klaster.js
 export const CL = { x: 268, z: 172 }; // geseran denah cluster
 for (const r of ROADS) {
@@ -508,7 +509,7 @@ export function buildWorld(scene, q) {
   const KP = titik({ B, S, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, act, NIGHTL, motor: motorParkir, toren, ac, pick, low, FR });
   const X2 = { B, S, ROADS, road, near, along, reserve, free, kios, rnd, tree, place, toren, ac, pick, low, bebas, INTERACT }, KD = titik2(X2, KP);
   VX = { ...X2, parkir: KP.parkir, mobil: KD.mobil };
-  persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD);
+  persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD); ampera(X2, KP, KD); depanSekolah(X2, KP, KD);
   kawasan({ B, S, along, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, HOUSES, TONE, R, pick, FR, maskAt, low, NIGHTL });
   serpongJaya({ ...X2, lampPost, HOUSES, STAF }, KP, KD);
   // ---- bangunan sepanjang jalan ----
