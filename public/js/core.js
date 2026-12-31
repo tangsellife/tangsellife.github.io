@@ -203,7 +203,7 @@ export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {})
 }
 
 // ---------- pembangun geometri gabungan ----------
-const CH = 140, v3 = new THREE.Vector3(), nm = new THREE.Matrix3(), col = new THREE.Color();
+const CH = 90, v3 = new THREE.Vector3(), nm = new THREE.Matrix3(), col = new THREE.Color();
 export const boxG = new THREE.BoxGeometry(1, 1, 1), cylG = {}, sphG = new THREE.SphereGeometry(1, 12, 9);
 const cyl = (n, t = 1) => cylG[n + '_' + t] ||= new THREE.CylinderGeometry(t, 1, 1, n);
 export const prismG = (() => { const g = new THREE.BufferGeometry(); const a = .5; // atap pelana, puncak di z=0, memanjang x
