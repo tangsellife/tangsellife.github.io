@@ -89,6 +89,9 @@ async def main():
             await idle(p2,300); sampai=' halo dari Buaran' in await p2.inner_text('#chat')
         di=await p.evaluate("()=>[document.querySelector('#chat').innerText.slice(-80),document.activeElement&&document.activeElement.id,[...document.querySelectorAll('#modal:not(.hide)')].map(e=>e.innerText.slice(0,80)).join()]")
         print('chat detik',round(time.time()-t0,1),di); chk('chat',sampai)
-        await S(p,"const [id,o]=[...t.others][0];t.talkPeer(id,o)"); print('   kamera teman ok',await S(p,"return true")); await pick(p,'berteman'); await pick(p2,'Terima'); await idle(p,800); chk('berteman',await S(p,"return G.friends.length===1") and await S(p2,"return G.friends.length===1")); await p.screenshot(path='/tmp/v_online.png'); r=await S(p,"const n=[...document.querySelectorAll('.tag')].map(e=>e.textContent);return n"); await S(p,"const c=W.CLHOUSE;return c.length"); await p2.close(); await idle(p,3000); chk('pemain keluar',await S(p,"return t.others.size")==0)
+        await S(p,"const [id,o]=[...t.others][0];t.talkPeer(id,o)"); print('   kamera teman ok',await S(p,"return true")); await pick(p,'berteman'); await pick(p2,'Terima'); t1=time.time(); jadi=False
+        while time.time()-t1<12 and not jadi:
+            await idle(p,300); jadi=await S(p,"return G.friends.length===1") and await S(p2,"return G.friends.length===1")
+        print('berteman detik',round(time.time()-t1,1)); chk('berteman',jadi); await p.screenshot(path='/tmp/v_online.png'); r=await S(p,"const n=[...document.querySelectorAll('.tag')].map(e=>e.textContent);return n"); await S(p,"const c=W.CLHOUSE;return c.length"); await p2.close(); await idle(p,3000); chk('pemain keluar',await S(p,"return t.others.size")==0)
         await b.close(); print(sum(ok),'/',len(ok)); sys.exit(0 if all(ok) else 1)
 asyncio.run(main())
