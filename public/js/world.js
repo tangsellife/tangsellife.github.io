@@ -9,6 +9,7 @@ import { titik2 } from './titik2.js';
 import { persis } from './persis.js';
 import { titik3 } from './titik3.js';
 import { serpongJaya } from './serpongjaya.js';
+import { lahan as isiLahan } from './lahan.js';
 import { massa } from './massa.js';
 import { mobilParkir, parkirMotor } from './mobilparkir.js';
 import { GANG } from './gang.js';
@@ -520,6 +521,7 @@ export function buildWorld(scene, q) {
   for (let i = 0, n = 0; i < 6000 && n < (low ? 110 : 330); i++) { const x = 20 + R() * 760, z = 190 + R() * 540, f = B.frame(x, 0, z, Math.round(R() * 4) * Math.PI / 2 + (R() - .5) * .16), w = 7 + R() * 2.4, fl = R() < .3 ? 2 : 1; if (!free(f, -w / 2 - .4, w / 2 + .4, -10.6, .4)) continue; house(f, { w, d: 10.4, floors: fl, wall: pick(WALL), roof: pick(ROOF), lite: true, belakang: 1 }); n++; if (R() < .5) { const [u, v] = f.w(w / 2 + 1.5, -3); if (!maskAt(u, v)) tree(u, v, pick([0, 0, 3, 2]), .7 + R() * .4); } }
   isiGang(low);
   mobilParkir(scene, low);
+  isiLahan({ B, ROADS, reserve, free, rnd, tree, pick, low, STAF });
   massa({ B, scene, ROADS, bebas: free, reserve, low, tree });
   // gapura gang, spanduk
   { const f = B.frame(24, 0, 269.6, -Math.PI / 2); for (const s of [-1, 1]) f.cbox('plaster', '#d3202a', s * 5.2, 0, 0, .7, 4, .7); f.box('plaster', '#f4f1e8', 0, 4, 0, 11.4, .9, .5); f.sign(S('JL. MASJID BUARAN - RT 04/02', 'merah', 8), 0, 4.45, .27, 6.4, .8); f.sign(S('JL. MASJID BUARAN - RT 04/02', 'merah', 8), 0, 4.45, -.27, 6.4, .8, Math.PI); place('gang', 30, 270, 'Gapura Buaran');
@@ -554,8 +556,18 @@ export function buildWorld(scene, q) {
     for (let i = 0; i < id.length; i += 3) { const [a, b, c0] = [id[i], id[i + 1], id[i + 2]]; if ((p[b * 3] - p[a * 3]) * (p[c0 * 3 + 1] - p[a * 3 + 1]) - (p[b * 3 + 1] - p[a * 3 + 1]) * (p[c0 * 3] - p[a * 3]) < 0) { id[i + 1] = c0; id[i + 2] = b; } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals(); const wtr = mkW(g, 0, 0, '#3a4a34'); wtr.frustumCulled = false; let lt = 0, lv = true; wtr.userData.near = (c0, d) => { if (++lt % 10 === 1) { lv = false; const fx = d.x, fz = d.z; for (const [x, z, r] of q) { const dx = x - c0.x, dz = z - c0.z, D = Math.hypot(dx, dz) - r; if (D < 95 && (D < 14 || dx * fx + dz * fz > -r - 4)) { lv = true; break; } } } return lv; }; }
   // rumput
-  if (!low) grass(scene, q > 1 ? 26000 : 12000);
+  if (!low) grass(scene, q > 1 ? 26000 : 12000); serakan(scene, [420, 1300, 2200][q]);
 }
+// daun kering dan kerikil di tanah sekitar pemain; satu gambar masing-masing, mengikuti pemain
+function serakan(scene, n) {
+  const t = new THREE.DataTexture(new Uint8Array(mask.map((v, i) => { const x = i % N - H, z = (i / N | 0) - H; return wet(x, z) > -.05 ? 0 : [120, 26, 210, 70][v]; })), N, N, THREE.RedFormat); t.needsUpdate = true; const S = 34, c = new THREE.Color(), rr = rnd(771);
+  const daun = new THREE.BufferGeometry(); daun.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.5, .24, .13, 0, 0, .03, .5, -.24, .13, 0], 3)); daun.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); daun.setIndex([0, 3, 1, 1, 3, 2]); const batu = new THREE.IcosahedronGeometry(.5, 0);
+  for (const [G, jml, L, a, b, kind] of [[daun, n, ['#8a6a34', '#a5813c', '#6f5a2c', '#7d7a35', '#94512a', '#b59a4c'], .1, .13, 'leaf'], [batu, n * .55 | 0, ['#8d877b', '#a39c8e', '#6f6a61', '#b5ada0', '#7a6a58'], .03, .08, 'plain']]) {
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', G.attributes.position); g.setAttribute('normal', G.attributes.normal); if (G.index) g.setIndex(G.index); const o = new Float32Array(jml * 4), w = new Float32Array(jml * 3); for (let i = 0; i < jml; i++) { o.set([rr() * S, rr() * S, rr(), a + rr() * b], i * 4); c.set(L[rr() * L.length | 0]).multiplyScalar(.8 + rr() * .4); w.set([c.r, c.g, c.b], i * 3); } g.setAttribute('ofs', new THREE.InstancedBufferAttribute(o, 4)); g.setAttribute('color', new THREE.InstancedBufferAttribute(w, 3)); g.instanceCount = jml;
+    const m = enhance(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9 }), kind, { bump: 0, rim: 0, pudar: false, vhead: 'attribute vec4 ofs;uniform sampler2D uMask;uniform vec3 uCam;\n', vert: `float S=${S}.;vec2 wxz=mod(ofs.xy-uCam.xz,S)-S*.5+uCam.xz;float ok=step(ofs.z,texture2D(uMask,(wxz+${H.toFixed(1)})/${N.toFixed(1)}).r*.98)*step(max(abs(wxz.x),abs(wxz.y)),${(H - 2).toFixed(1)});float sc=ok*ofs.w*smoothstep(16.5,12.,length(wxz-uCam.xz));float ca=cos(ofs.z*97.),sa=sin(ofs.z*97.);transformed*=vec3(1.,${kind === 'plain' ? '.6' : '1.'},1.);transformed.xz=mat2(ca,sa,-sa,ca)*transformed.xz;transformed*=sc;transformed.xz+=wxz;transformed.y+=.03-(1.-ok)*3.;` });
+    const dasar = m.onBeforeCompile, cam = { value: new THREE.Vector3() }; m.onBeforeCompile = (s) => { dasar(s); s.uniforms.uMask = { value: t }; s.uniforms.uCam = cam; }; m.customProgramCacheKey = () => 'serak' + kind;
+    const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.receiveShadow = true; q.userData = { noAO: true }; q.onBeforeRender = (r, s, k) => cam.value.setFromMatrixPosition(k.matrixWorld); scene.add(q); SERAK.push(q); } }
+export const SERAK = [];
 export let grassMesh = null;
 function grass(scene, n) {
   const g = new THREE.InstancedBufferGeometry(); const p = [], nn = [], u = []; for (const a of [0, 2.1]) { const c = Math.cos(a), s = Math.sin(a); for (const [x, y] of [[-.028, 0], [.028, 0], [0, 1]]) { p.push(x * c + y * .16 * s, y * .24, x * s); nn.push(0, 1, 0); u.push(x, y); } }
