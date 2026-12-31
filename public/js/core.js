@@ -30,6 +30,7 @@ float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 uniform highp sampler3D uNoise;
 // kisi acak disimpan di tekstur 64x64x64: satu ambilan menggantikan delapan hash per titik, jauh lebih ringan di HP
 float vnoise(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture(uNoise,(i+f+.5)*.015625).r;}
+float fb2(vec3 p){return vnoise(p)*.6+vnoise(p*2.03+7.1)*.34;}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+7.1;a*=.5;}return s;}
 `;
 
@@ -47,30 +48,38 @@ const KIND = {
       float lm=smoothstep(1.5,0.,vWP.y+vnoise(P*2.2)*1.1-.35);C=mix(C,C*vec3(.50,.53,.40),us*lm*.85);
       float kl=vnoise(P*.9+5.)*.65+vnoise(P*4.3)*.35;float kk=smoothstep(.71,.73,kl)*us;C=mix(C,mix(C*.72,vec3(.33,.31,.28),.5)*(.85+.3*f),kk*.8);H-=kk*1.4;
       float rt=abs(vnoise(P*.62+vnoise(P*2.6)*.8)-.5);C*=1.-us*.5*(1.-smoothstep(.002,.009,rt));}`,
-  asphalt: `float n=fbm(P*.55);float g=h13(floor(P*38.));float g2=vnoise(P*16.);
-    C*=.72+.42*n+.22*(g-.5);float patch_=smoothstep(.6,.63,vnoise(P*.16+4.));C*=1.-.24*patch_;
-    float cr=abs(vnoise(P*.8+fbm(P*2.)*1.4)-.5);C*=mix(.55,1.,smoothstep(.0,.018,cr));
+  asphalt: `float n=fb2(P*.55);float g=h13(floor(P*38.));float g2=vnoise(P*16.);
+    C*=.8+.26*n+.13*(g-.5);float patch_=smoothstep(.6,.63,vnoise(P*.16+4.));C*=1.-.24*patch_;
+    float cr=abs(vnoise(P*.8+vnoise(P*2.6)*1.3)-.5);C*=mix(.66,1.,smoothstep(.0,.011,cr));
     H=g2*.35;R+=.1*(g-.5);
     C*=vec3(1.05,1.,.93);C*=1.-.13*smoothstep(.55,.7,vnoise(vec3(P.x*.05,0.,P.z*.05)+7.));float tr=vnoise(vec3(P.x*.9+P.z*.9,1.,(P.x-P.z)*.03));C*=1.-.1*smoothstep(.6,.8,tr);puddle=smoothstep(.52,.66,vnoise(P*.22+9.))*uWet;`,
   // bata beton pola tulang ikan 10x20 cm; plaza gerbang Serpong Jaya bermotif kipas dua warna
   paving: `vec2 q=vWP.xz*10.,ci=floor(q);float aa=max(length(dFdx(q)),length(dFdy(q))),m=mod(ci.x-ci.y,4.);vec2 bc,hs;
     if(m<1.5){bc=ci+vec2(1.-m,.5);hs=vec2(1.,.5);}else{bc=ci+vec2(.5,m-2.);hs=vec2(.5,1.);}
     vec2 ed=hs-abs(q-bc);float dj=min(ed.x,ed.y),jr=1.-smoothstep(.035,.035+max(.07,aa*.9),dj);jr=mix(jr,.16,smoothstep(.35,1.1,aa));float jd=1.-smoothstep(.3,1.3,aa);
-    float bt=mix(.5,h13(vec3(bc*2.,3.)),jd);C*=(.9+.2*bt)*(.78+.36*fbm(P*.35));C=mix(C,C*vec3(1.08,.97,.88),step(.72,bt)*jd*.6);
+    float bt=mix(.5,h13(vec3(bc*2.,3.)),jd);C*=(.9+.2*bt)*(.78+.36*fb2(P*.35));C=mix(C,C*vec3(1.08,.97,.88),step(.72,bt)*jd*.6);
     if(vWP.z>551.5&&vWP.z<567.&&vWP.x>449.&&vWP.x<480.&&vWP.y<.06){vec2 k=vWP.xz/1.7;float ro=9.;for(int i=0;i<3;i++){float ky=floor(k.y*2.+1.)-float(i);vec2 kc=vec2(floor(k.x+.5*mod(ky,2.))+.5-.5*mod(ky,2.),ky*.5);float rr=length(k-kc);if(rr<.52&&ro>8.)ro=rr;}
       C*=mix(1.13,.74,smoothstep(.31,.34,ro));}
     C*=1.-.34*jr;C*=1.-.12*smoothstep(.52,.66,vnoise(P*.21+3.));float tb=vnoise(vec3(P.x*.7,1.,P.z*.7));C*=1.-.1*smoothstep(.55,.8,tb);H=(1.-jr)*jd*.5+vnoise(P*30.)*.25*jd;
     puddle=smoothstep(.6,.72,vnoise(P*.25+2.))*uWet*.8;`,
-  concrete: `float n=fbm(P*1.1);C*=.78+.4*n;H=vnoise(P*18.)*.6+n;R+=.1*(n-.5);puddle=smoothstep(.6,.7,vnoise(P*.3))*uWet*.6;`,
+  concrete: `float n=fb2(P*1.1);C*=.78+.4*n;H=vnoise(P*18.)*.6+n;R+=.1*(n-.5);puddle=smoothstep(.6,.7,vnoise(P*.3))*uWet*.6;`,
   roof: `float u=abs(vWN.x)>abs(vWN.z)?vWP.z:vWP.x;float row=vWP.y*5.5;vec2 c=vec2(floor(u*3.6+.5*mod(floor(row),2.)),floor(row));
     float w=abs(sin((u*3.6+.5*mod(floor(row),2.))*3.14159));float r=fract(row);float ga=smoothstep(.22,.8,max(fwidth(u)*3.6,fwidth(row)));
     C*=mix((.72+.4*h13(vec3(c,1.)))*(.62+.4*w)*(.75+.35*(1.-r)),.74,ga)*(.8+.4*fbm(P*.7));if(abs(vWP.x)<950.){float us=smoothstep(.35,.65,vnoise(floor(vWP*.08)*2.3+4.));float lm=smoothstep(.45,.7,vnoise(P*1.3)*.7+vnoise(P*6.)*.3)*us;C=mix(C,vec3(.075,.08,.05),lm*.55);C=mix(C,C*vec3(1.35,1.2,1.05),step(.93,h13(vec3(c,8.)))*us);}H=(w+(1.-r))*1.8*(1.-ga);gFt=1.-.7*ga;`,
   bark: `C*=.9;H=0.;`,
   wood: `float g=fbm(vec3(P.x*2.,P.y*14.,P.z*2.));C*=.8+.4*g;H=g*.7;`,
-  grass: `float n=fbm(P*.09);float m=fbm(P*.9);float f=vnoise(P*14.);
-    C=mix(C,vec3(.23,.20,.075),smoothstep(.5,.72,n)*.55);C=mix(C,vec3(.30,.155,.075),smoothstep(.60,.72,fbm(P*.21+3.))*.75);
-    C*=.55+.65*m+.35*(f-.5);H=f*2.+m*2.;if(abs(vWP.x)<950.&&abs(vWP.z)<950.&&vWP.y<.02&&vWP.y>-.3){float pd=texture2D(uBake,vWP.xz/1900.+.5).b;float ts=smoothstep(.22,.55,pd+(m-.5)*.45);
-      vec3 tn=mix(vec3(.215,.16,.105),vec3(.245,.23,.205),smoothstep(.45,.6,vnoise(P*.13+7.)+pd*.12))*(.72+.4*m+.2*(f-.5));C=mix(C,tn,ts);H*=1.-ts*.7;gFt=1.-ts*.8;}puddle=smoothstep(.7,.78,vnoise(P*.2))*uWet*.5;`,
+  // tanah tepi jalan: cokelat kemerahan, kerikil, serasah daun, bercak rumput liar
+  tanah: `float n=fb2(P*.7);float f=vnoise(P*6.);C*=.74+.46*n+.2*(f-.5);C=mix(C,C*vec3(.74,.64,.57),smoothstep(.55,.75,vnoise(P*.35+3.)));float kr=smoothstep(.93,.97,h13(floor(P*21.)))*step(.42,f)*(1.-smoothstep(.25,.9,fwidth(P.x)*21.+fwidth(P.z)*21.));C=mix(C,vec3(.36,.32,.27),kr*.7);
+    float ln=smoothstep(.52,.68,vnoise(P*.5+11.))*smoothstep(.42,.7,vnoise(P*17.));C=mix(C,vec3(.20,.085,.04),ln*.65);float hj=smoothstep(.6,.74,vnoise(P*.8+21.))*smoothstep(.34,.6,vnoise(P*11.));C=mix(C,vec3(.085,.13,.035),hj*.7);H=f+vnoise(P*20.)*.8;puddle=smoothstep(.66,.74,vnoise(P*.25))*uWet*.7;`,
+  // marka cat jalan yang aus terlindas; di Jl. Raya Puspiptek nyaris habis
+  marka: `float au=vnoise(P*1.7)*.26+vnoise(P*13.)*.32+vnoise(P*43.)*.42;float th=abs(vWP.z-560.)<24.?.47:.37;if(au<th)discard;C*=.5+.32*smoothstep(th,th+.2,au)+.08*vnoise(P*70.);H=0.;`,
+  // seng gelombang: lembar 80 cm, alur vertikal, karat turun dari atas dan naik dari tanah
+  seng: `vec3 T=normalize(vec3(-vWN.z,0.,vWN.x)+1e-5);float u=dot(vWP,T),aa=smoothstep(.25,.9,fwidth(u)*13.);float rb=sin(u*81.68)*.5+.5,id=floor(u/.8),ih=h13(vec3(id,3.,7.));C*=(.82+.3*ih)*mix(.72+.36*rb,.9,aa)*(.86+.24*vnoise(vec3(u*5.,P.y*.5,1.)));C*=1.-.35*smoothstep(.03,.0,abs(fract(u/.8)-.5)*0.+min(fract(u/.8),1.-fract(u/.8))*.8);
+    float kr=vnoise(P*1.5)*.5+vnoise(P*6.)*.2+vnoise(vec3(u*8.,P.y*.7,2.))*.3+(ih-.5)*.42+.12*smoothstep(.7,.0,vWP.y);kr=smoothstep(.5,.72,kr);C=mix(C,mix(vec3(.26,.095,.04),vec3(.13,.05,.03),vnoise(P*15.)),kr*.86);R+=kr*.45;H=rb*1.2*(1.-aa);`,
+  grass: `float n=fb2(P*.09);float m=fb2(P*.9);float f=vnoise(P*14.);
+    C=mix(C,vec3(.23,.20,.075),smoothstep(.5,.72,n)*.55);C=mix(C,vec3(.30,.155,.075),smoothstep(.60,.72,fb2(P*.21+3.))*.75);
+    C*=.55+.65*m+.35*(f-.5);H=f*2.+m*2.;if(abs(vWP.x)<950.&&abs(vWP.z)<950.&&vWP.y<.02&&vWP.y>-.3){float pd=texture2D(uBake,vWP.xz/1900.+.5).b;float ts=smoothstep(.22,.55,pd+(m-.5)*.45);if(ts>.01){
+      vec3 tn=mix(vec3(.225,.145,.088),vec3(.25,.195,.145),smoothstep(.45,.6,vnoise(P*.13+7.)+pd*.12))*(.72+.4*m+.2*(f-.5));{float kr=smoothstep(.93,.97,h13(floor(P*21.)))*step(.42,f)*(1.-smoothstep(.25,.9,fwidth(P.x)*21.+fwidth(P.z)*21.));tn=mix(tn,vec3(.36,.32,.27),kr*.6);float ln=smoothstep(.56,.7,vnoise(P*.5+11.))*smoothstep(.42,.7,vnoise(P*17.));tn=mix(tn,vec3(.19,.085,.04),ln*.5);}C=mix(C,tn,ts);H*=1.-ts*.7;gFt=1.-ts*.8;}}puddle=smoothstep(.7,.78,vnoise(P*.2))*uWet*.5;`,
   metal: `float n=vnoise(P*6.);C*=.9+.16*n;H=0.;R+=.15*(n-.5);
     if(abs(vWP.x)<950.&&vWP.y>2.3&&vWN.y>.75){float us=smoothstep(.34,.6,vnoise(floor(vWP*.09)*2.7+9.));float k=vnoise(P*1.1)*.6+vnoise(P*5.)*.4;float kr=smoothstep(.42,.62,k)*us;C=mix(C,mix(vec3(.30,.13,.055),vec3(.17,.085,.05),n),kr*.8);R+=kr*.5;}`,
   tile: `vec2 q=abs(fract(vec2(vWP.x,vWP.z)/.6)-.5);float e=smoothstep(.5,.485,max(q.x,q.y));C*=mix(.6,1.,e)*(.94+.1*h13(vec3(floor(vWP.xz/.6),1.)));H=e*.6;`,
@@ -88,14 +97,14 @@ const KIND = {
   emis: `H=0.;`,
 };
 // jenis → [lapisan foto, skala per meter, kekuatan warna, kekuatan normal, kekuatan roughness]
-const FOTO = { asphalt: [0, 1.7, .5, .6, .4], concrete: [1, .3, .8, .7, .35], plaster: [2, .34, .42, .5, .3], wood: [6, .5, .85, .6, .3], bark: [3, .7, .85, 1, .3], grass: [4, .5, .62, .8, .3], roof: [5, .6, .9, .8, .3], paving: [1, .37, .35, .25, .3], tile: [7, .42, .55, .5, .3] };
+const FOTO = { asphalt: [0, 1.7, .36, .5, .4], tanah: [4, .8, .3, .7, .3], concrete: [1, .3, .8, .7, .35], plaster: [2, .34, .42, .5, .3], wood: [6, .5, .85, .6, .3], bark: [3, .7, .85, 1, .3], grass: [4, .5, .62, .8, .3], roof: [5, .6, .9, .8, .3], paving: [1, .37, .35, .25, .3], tile: [7, .42, .55, .5, .3] };
 const SSR = /* glsl */`
 vec4 ssr(vec3 P,vec3 N){vec3 R=normalize(reflect(normalize(P),N));if(R.z>.35)return vec4(0.);float t=.25,st=.22,pt=0.;for(int i=0;i<26;i++){vec3 q=P+R*t;vec4 c=uProj*vec4(q,1.);if(c.w<=0.)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float z=texture2D(uPrev,u).a;float d=-q.z-z;if(d>0.&&d<st*2.2+.25){float a=pt,b=t;for(int k=0;k<4;k++){float m=(a+b)*.5;vec3 e=P+R*m;vec4 ce=uProj*vec4(e,1.);u=ce.xy/ce.w*.5+.5;if(-e.z>texture2D(uPrev,u).a)b=m;else a=m;}
 vec2 ed=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);return vec4(min(texture2D(uPrev,u).rgb,vec3(6.)),ed.x*ed.y*(1.-float(i)/30.));}pt=t;t+=st;st*=1.22;}return vec4(0.);}`;
 export function enhance(mat, kind, o = {}) {
   const F = o.foto === false ? null : FOTO[kind], wetK = ['asphalt', 'paving', 'concrete'].includes(kind) && !o.local;
-  const bk = ['asphalt', 'paving', 'concrete', 'grass', 'plaster', 'cat', 'tile', 'roof'].includes(kind) && !o.local;
-  const pudar = !['asphalt', 'paving', 'grass', 'tile', 'marmer'].includes(kind) && o.pudar !== false;
+  const bk = ['asphalt', 'paving', 'concrete', 'grass', 'plaster', 'cat', 'tile', 'roof', 'tanah'].includes(kind) && !o.local;
+  const pudar = !['asphalt', 'paving', 'grass', 'tile', 'marmer', 'tanah', 'marka'].includes(kind) && o.pudar !== false;
   const { bump = 0.02, local = false, rim = 0.12, glow = 0, sss = 0, vert = '' } = o;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uBase: { value: 0 } });
@@ -150,7 +159,10 @@ export const M = {
   asphalt: enhance(std({ roughness: .93, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'asphalt', { bump: .012 }),
   paving: enhance(std({ roughness: .88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'paving', { bump: .006 }),
   concrete: enhance(std({ roughness: .88 }), 'concrete', { bump: .01 }),
-  mark: enhance(std({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 'plain', { bump: 0 }),
+  mark: enhance(std({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 'marka', { bump: 0 }),
+  tanah: enhance(std({ roughness: .97 }), 'tanah', { bump: .012, rim: .04 }),
+  seng: enhance(std({ roughness: .46, metalness: .35 }), 'seng', { bump: .004 }),
+  rimbun: enhance(std({ roughness: 1, side: THREE.DoubleSide, alphaTest: .42, envMapIntensity: .55 }), 'leaf', { bump: 0, sss: 1, rim: .06 }),
   roof: enhance(std({ roughness: .78 }), 'roof', { bump: .02 }),
   cat: enhance(std({ roughness: .8 }), 'cat', { bump: .0012, rim: .06 }),
   fabric: enhance(std({ roughness: .95 }), 'fabric', { bump: .0015, rim: .1 }),
@@ -234,14 +246,14 @@ export class Builder {
     for (const k of this.b.values()) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(k.p, 3)); { const n = k.n.length / 3, N = new Int8Array(n * 4), C = new Uint16Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { N[i * 4 + j] = Math.round(k.n[i * 3 + j] * 127); C[i * 3 + j] = Math.min(65535, Math.round(k.c[i * 3 + j] * 65535)); } g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); }
        if (k.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setIndex(k.i);
-      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'emis', 'glow'].includes(k.mat); m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
+      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow'].includes(k.mat); m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
     } this.b.clear();
   }
 }
 const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
 const planeG = new THREE.PlaneGeometry(1, 1);
 // gumpalan daun pot: bentuk tidak rata supaya tidak seperti bola mainan
-const BOLA = new THREE.SphereGeometry(1, 8, 6), DAUN = (() => { const g = new THREE.SphereGeometry(1, 7, 5), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + .2 * Math.sin(x * 9 + y * 5) * Math.cos(z * 8 - y * 7); P.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; })();
+const BOLA = new THREE.SphereGeometry(1, 8, 6), DAUN = (() => { let s = 77; const r = () => (s = s * 16807 % 2147483647) / 2147483647, p = [], n = [], u = [], id = [], m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(); for (let k = 0; k < 9; k++) { const a = k * 2.4, y = 1 - (k + .5) / 4.5 * .85, l = Math.sqrt(Math.max(0, 1 - y * y)) * .62, c = new THREE.Vector3(Math.cos(a) * l, y * .5, Math.sin(a) * l); m.compose(c, q.setFromEuler(new THREE.Euler(r() * 6.28, r() * 6.28, r() * 6.28)), v.setScalar(1.25 + r() * .35)); const b = p.length / 3; for (const [x, z] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { v.set(x - .5, z - .5, 0).applyMatrix4(m); p.push(v.x, v.y, v.z); v.y += .45; v.normalize(); n.push(v.x, v.y, v.z); u.push(x, z); } id.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(id); return g; })(), UVD = [0, 0, 1, 1];
 export class Frame {
   constructor(B, x, y, z, ry) { this.B = B; this.x = x; this.y = y; this.z = z; this.ry = ry; this.m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); this.c = Math.cos(ry); this.s = Math.sin(ry); }
   w(x, z) { return [this.x + x * this.c + z * this.s, this.z - x * this.s + z * this.c]; }
@@ -252,9 +264,10 @@ export class Frame {
   cbox(mat, color, x, y, z, sx, sy, sz) { this.box(mat, color, x, y, z, sx, sy, sz); return this.col(x, z, sx, sz, y + sy, y); }
   cyl(mat, color, x, y, z, r, h, n = 10, top = 1) { return this.geo(mat, color, cyl(n, top), x, y + h / 2, z, r, h, r); }
   rod(mat, color, a, b, r, n = 6) { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(); mt.compose(p3.copy(A).addScaledVector(D, .5), qt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()), s3.set(r, L, r)).premultiply(this.m); this.B.add(mat, cyl(n), mt, color); return this; }
-  daun(color, x, y, z, a, b = a) { return this.geo('grass', color, DAUN, x, y, z, a, b, a, 0, x * 7 + z * 3); }
+  daun(color, x, y, z, a, b = a) { return this.geo('rimbun', color, DAUN, x, y, z, a, b, a, 0, x * 7 + z * 3, 0, UVD); }
   bola(mat, color, x, y, z, a, b = a, c = a) { return this.geo(mat, color, BOLA, x, y, z, a, b, c); }
-  sph(mat, color, x, y, z, a, b = a, c = a) { return this.geo(mat, color, sphG, x, y, z, a, b, c); }
+  // perdu: inti gelap ditutup kartu daun supaya tidak tampak seperti bola
+  sph(mat, color, x, y, z, a, b = a, c = a) { if (mat === 'grass' && a < 3) { this.geo('grass', col.set(color).multiplyScalar(.45).getStyle(), BOLA, x, y, z, a * .74, b * .74, c * .74); this.geo('rimbun', color, DAUN, x, y, z, a * 1.12, b * 1.12, c * 1.12, 0, x * 5 + z, 0, UVD); if (a > .4) this.geo('rimbun', color, DAUN, x, y - b * .15, z, a * 1.12, b, c * 1.12, .5, x * 3 + z * 2 + 2, .4, UVD); return this; } return this.geo(mat, color, sphG, x, y, z, a, b, c); }
   gable(color, x, y, z, sx, h, sz, ry = 0, mat = 'roof') { return this.geo(mat, color, prismG, x, y, z, sx, h, sz, 0, ry); }
   hip(color, x, y, z, sx, h, sz, ry = 0) { return this.geo('roof', color, hipG, x, y, z, sx, h, sz, 0, ry); }
   quad(mat, color, x, y, z, w, h, ry = 0, rx = 0) { return this.geo(mat, color, planeG, x, y, z, w, h, 1, rx, ry); }
