@@ -530,8 +530,10 @@ function emitFx(dt) {
 }
 // ================= LOOP =================
 let last = 0, tHud = 0, tMap = 0, tScan = 0, tSave = 0, tEv = 70, scen = () => { }; const hs = {};
+// layar 120 Hz cukup 60 gambar per detik; 30 saat menu terbuka atau mode hemat baterai, supaya HP tidak cepat panas
+const jedaMin = () => started && (S.baterai || $('modal').className === 'modal' || $('peta')) ? 28 : 9.5;
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (document.hidden) return; sim(dt); gUpdate(dt, started ? ((G.min / 60) % 24 + 24) % 24 : LD.jam, started ? rain : 0, P, started ? P.area : 'out', true); if (W.grassMesh) { W.grassMesh.visible = !started || P.area === 'out'; W.grassMesh.userData.cam.value.copy(cam.position); } render(dt);
+  requestAnimationFrame(tick); if (now - last < jedaMin()) return; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (document.hidden) return; sim(dt); gUpdate(dt, started ? ((G.min / 60) % 24 + 24) % 24 : LD.jam, started ? rain : 0, P, started ? P.area : 'out', true); if (W.grassMesh) { W.grassMesh.visible = !started || P.area === 'out'; W.grassMesh.userData.cam.value.copy(cam.position); } render(dt);
 }
 // ================= LAYAR DEPAN =================
 const LD = { x: 434.5, z: 383, h: 1.02, jam: 8.2, k: 0, mk: '', t: 0, judul: null }, ld = new THREE.Vector3(), ll = new THREE.Vector3(), l1 = new THREE.Vector3(), l2 = new THREE.Vector3();

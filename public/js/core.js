@@ -60,8 +60,8 @@ const KIND = {
     puddle=smoothstep(.6,.72,vnoise(P*.25+2.))*uWet*.8;`,
   concrete: `float n=fbm(P*1.1);C*=.78+.4*n;H=vnoise(P*18.)*.6+n;R+=.1*(n-.5);puddle=smoothstep(.6,.7,vnoise(P*.3))*uWet*.6;`,
   roof: `float u=abs(vWN.x)>abs(vWN.z)?vWP.z:vWP.x;float row=vWP.y*5.5;vec2 c=vec2(floor(u*3.6+.5*mod(floor(row),2.)),floor(row));
-    float w=abs(sin((u*3.6+.5*mod(floor(row),2.))*3.14159));float r=fract(row);
-    C*=(.72+.4*h13(vec3(c,1.)))*(.62+.4*w)*(.75+.35*(1.-r))*(.8+.4*fbm(P*.7));if(abs(vWP.x)<950.){float us=smoothstep(.35,.65,vnoise(floor(vWP*.08)*2.3+4.));float lm=smoothstep(.45,.7,vnoise(P*1.3)*.7+vnoise(P*6.)*.3)*us;C=mix(C,vec3(.075,.08,.05),lm*.55);C=mix(C,C*vec3(1.35,1.2,1.05),step(.93,h13(vec3(c,8.)))*us);}H=(w+(1.-r))*2.4;`,
+    float w=abs(sin((u*3.6+.5*mod(floor(row),2.))*3.14159));float r=fract(row);float ga=smoothstep(.22,.8,max(fwidth(u)*3.6,fwidth(row)));
+    C*=mix((.72+.4*h13(vec3(c,1.)))*(.62+.4*w)*(.75+.35*(1.-r)),.74,ga)*(.8+.4*fbm(P*.7));if(abs(vWP.x)<950.){float us=smoothstep(.35,.65,vnoise(floor(vWP*.08)*2.3+4.));float lm=smoothstep(.45,.7,vnoise(P*1.3)*.7+vnoise(P*6.)*.3)*us;C=mix(C,vec3(.075,.08,.05),lm*.55);C=mix(C,C*vec3(1.35,1.2,1.05),step(.93,h13(vec3(c,8.)))*us);}H=(w+(1.-r))*1.8*(1.-ga);gFt=1.-.7*ga;`,
   bark: `C*=.9;H=0.;`,
   wood: `float g=fbm(vec3(P.x*2.,P.y*14.,P.z*2.));C*=.8+.4*g;H=g*.7;`,
   grass: `float n=fbm(P*.09);float m=fbm(P*.9);float f=vnoise(P*14.);
