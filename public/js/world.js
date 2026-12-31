@@ -12,6 +12,7 @@ import { serpongJaya } from './serpongjaya.js';
 import { lahan as isiLahan } from './lahan.js';
 import { villa, villaPesan, VILROADS } from './villa.js';
 import { latte, lattePesan } from './latte.js';
+import { kemah, kemahPesan } from './kemah.js';
 import { lantai2, L2 } from './lantai2.js';
 export { L2 };
 import { jalur } from './jalur.js';
@@ -421,7 +422,7 @@ function petak(mk, q) { const v = q(), coba = (w, d, fn) => { const f = mk(w); r
 function lahan(f, w, d, q) { f.cbox('concrete', '#8d8578', 0, 0, 0, w, .4, .18); for (let x = -w / 2; x <= w / 2; x += .4) f.box('metal', '#5a4a3f', x, .4, 0, .03, .95, .03); for (const y of [.6, 1.25]) f.box('metal', '#5a4a3f', 0, y, 0, w, .04, .04); for (let i = 0; i < w * d / 26; i++) tree(...f.w((q() - .5) * (w - 1.5), -1.5 - q() * (d - 2)), pick([0, 0, 1, 4, 4, 3], q), .8 + q() * .6); reserve(f, -w / 2, w / 2, -d, .3); }
 const CAKRAM = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
 export function buildWorld(scene, q) {
-  const low = q === 0; HEMAT = low; let VX; villaPesan(B, reserve); lattePesan(along, reserve);
+  const low = q === 0; HEMAT = low; let VX; villaPesan(B, reserve); lattePesan(along, reserve); kemahPesan(along, reserve);
   // tanah
   const c1 = new THREE.Color('#62743a'), c2 = new THREE.Color('#7a6a3f'), c = new THREE.Color(), NT = 10, TS = N / NT;
   const tile = (cx, cz, seg) => { const g = new THREE.PlaneGeometry(TS, TS, seg, seg).rotateX(-Math.PI / 2).translate(cx, 0, cz), P = g.attributes.position, C = new Float32Array(P.count * 3), nn = g.attributes.normal; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), h = seg > 2 ? terrainH(x, z) : 0; P.setY(i, h - (seg > 2 ? .05 : .4)); c.copy(c1).lerp(c2, clamp(-h * .5, 0, 1)); C.set([c.r, c.g, c.b], i * 3); if (h < 0) { const e = 1.5, nx = terrainH(x - e, z) - terrainH(x + e, z), nz = terrainH(x, z - e) - terrainH(x, z + e), L = Math.hypot(nx, 2 * e, nz); nn.setXYZ(i, nx / L, 2 * e / L, nz / L); } } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); const m = new THREE.Mesh(g, M.grass); m.receiveShadow = true; m.userData.tile = 1; scene.add(m); return m; };
@@ -528,7 +529,7 @@ export function buildWorld(scene, q) {
   // kampung padat di belakang jalan utama (area Puspiptek - Haji Jamat)
   for (let i = 0, n = 0; i < 6000 && n < (low ? 110 : 330); i++) { const x = 20 + R() * 760, z = 190 + R() * 540, f = B.frame(x, 0, z, Math.round(R() * 4) * Math.PI / 2 + (R() - .5) * .16), w = 7 + R() * 2.4, fl = R() < .3 ? 2 : 1; if (!free(f, -w / 2 - .4, w / 2 + .4, -10.6, .4)) continue; house(f, { w, d: 10.4, floors: fl, wall: pick(WALL), roof: pick(ROOF), lite: true, belakang: 1 }); n++; if (R() < .5) { const [u, v] = f.w(w / 2 + 1.5, -3); if (!maskAt(u, v)) tree(u, v, pick([0, 0, 3, 2]), .7 + R() * .4); } }
   isiGang(low);
-  villa({ ...VX, scene, STAF, HOUSES, lampPost }); latte({ ...VX, STAF, LAMPS, act }); jalur({ ...VX, STAF });
+  villa({ ...VX, scene, STAF, HOUSES, lampPost, LAMPS }); latte({ ...VX, STAF, LAMPS, act }); kemah({ ...VX, STAF, LAMPS, act }); jalur({ ...VX, STAF });
   mobilParkir(scene, low);
   isiLahan({ B, ROADS, reserve, free, rnd, tree, pick, low, STAF });
   massa({ B, scene, ROADS, bebas: free, reserve, low, tree });
