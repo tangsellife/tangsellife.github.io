@@ -2,6 +2,7 @@
 // The Groove, jembatan di ujung utara, serta blok Tria/Simfoni di timur. Urutan dan rupa mengikuti Street View.
 // Nama usaha fiktif, tanpa logo.
 import * as THREE from 'three';
+import { sjBaru } from './sjbaru.js';
 import { boxG, textSign } from './core.js';
 import { klaster } from './klaster.js';
 
@@ -56,8 +57,9 @@ export function serpongJaya(X, K, D) {
   { const f = di(474, 1, 7.4); rukoOranye(f, [{ t: 'MARKETING GALLERY', bg: '#e9ecec', fg: '#23272a' }, { t: 'NASI KULIT SAMBAL', bg: '#c4283a', fg: '#fff', c: '#2f3a5a', c2: '#23272a' }, { t: 'PABRIK DONAT', bg: '#f3b61f', fg: '#7a2f1f', tenda: '#5a5f63' }, { t: 'MINIMARKET 24', bg: '#1f5fa8', fg: '#ffd23a' }, { t: 'APOTEK SERPONG', bg: '#2f8a5a', fg: '#fff', c2: '#6fae4a' }].reverse(), { iklan: 1 }); for (const [x, c, a] of [[-10, '#d5d7d8', 1.2], [-5.4, '#33383b', 1.25], [-1, '#e9ecec', 1.2], [4, '#23272a', 1.3]]) mobil(f, x, 3.2, c, a); parkir(f, 4, 8, 2.4, .85); place('sjruko', ...f.w(0, 5), 'Ruko Serpong Jaya'); }
   for (const s of [-1, 1]) deret(484, 456, s, 1.2, 5.2, (f, k) => { f.box('paving', MERAH, 0, 0, 0, 5.25, .11, 2); f.box('concrete', '#c4beb0', 0, 0, 1.1, 5.25, .17, .2); if (k % 2 === (s > 0 ? 0 : 1)) { const [x, z] = f.w(0, -.2); tree(x, z, 5, .95 + Q() * .2); f.box('grass', '#5b4a34', 0, .09, -.2, 1.1, .05, 1.1); } });
   // --- timur: seng biru, kebun bambu dan pohon besar di belakangnya ---
-  deret(546, 503, 1, 1.6, 4, (f, k) => { f.cbox('metal', '#6aa4f2', 0, 0, 0, 4.7, 2.3, .06); for (let x = -2.3; x < 2.3; x += .3) f.box('metal', '#4f8be0', x, 0, .04, .12, 2.3, .04); if (k % 2) tree(...f.w(Q() * 2 - 1, -3 - Q() * 3), pick([0, 5, 3, 5], Q), 1.1 + Q() * .4); else { semak(f, 0, -1.2, 1.7); semak(f, 1.4, -2, 1.9); } reserve(f, -2, 2, -5, .2); });
-  deret(502, 487, 1, 1.1, 5, (f, k) => { f.box('paving', MERAH, 0, 0, 0, 5.05, .1, 1.7); f.box('concrete', '#c4beb0', 0, 0, .95, 5.05, .17, .2); pagarHijau(f, -2.5, 2.5, -1.7, 1.2); const [x, z] = f.w(0, -.3); if (k % 2 === 0) tree(x, z, 5, 1.2); f.box('grass', '#6f8a42', 0, 0, -7, 5.1, .06, 9); f.box('concrete', '#9a5f3f', Q() * 2, .02, -8, 3.4, .06, 3.6); reserve(f, -2.6, 2.6, -11, 0); });
+  sjBaru(X, K, D, di);
+  deret(546, 503, 1, 1.6, 4, (f, k) => { if (!bebas(f, -1.9, 1.9, -2, .1)) return; f.cbox('metal', '#6aa4f2', 0, 0, 0, 4.7, 2.3, .06); for (let x = -2.3; x < 2.3; x += .3) f.box('metal', '#4f8be0', x, 0, .04, .12, 2.3, .04); if (k % 2) tree(...f.w(Q() * 2 - 1, -3 - Q() * 3), pick([0, 5, 3, 5], Q), 1.1 + Q() * .4); else { semak(f, 0, -1.2, 1.7); semak(f, 1.4, -2, 1.9); } reserve(f, -2, 2, -5, .2); });
+  deret(502, 487, 1, 1.1, 5, (f, k) => { if (!bebas(f, -2.3, 2.3, -8, -.4)) return; f.box('paving', MERAH, 0, 0, 0, 5.05, .1, 1.7); f.box('concrete', '#c4beb0', 0, 0, .95, 5.05, .17, .2); pagarHijau(f, -2.5, 2.5, -1.7, 1.2); const [x, z] = f.w(0, -.3); if (k % 2 === 0) tree(x, z, 5, 1.2); f.box('grass', '#6f8a42', 0, 0, -7, 5.1, .06, 9); f.box('concrete', '#9a5f3f', Q() * 2, .02, -8, 3.4, .06, 3.6); reserve(f, -2.6, 2.6, -11, 0); });
 
   // ========== GERBANG THE GARDEN ==========
   { const f = di(455, 1, 3); FRgarden(f); }

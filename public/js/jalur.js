@@ -19,7 +19,7 @@ export function jalur(X) {
     { w: 2.6, d: 1.6, b: (f) => { for (const [k, c] of ['#2f8a4a', '#2b7bd1'].entries()) { f.cyl('plain', c, -.6 + k * .75, 0, -.8, .26, .72, 11, 1.14); f.cyl('plain', '#17191b', -.6 + k * .75, .72, -.8, .3, .06, 11); } for (const [x, z, s] of [[.75, -.5, .24], [.95, -.95, .2], [.55, -1.2, .18]]) { f.sph('plain', '#17191b', x, s * .7, z, s, s * .8, s); f.sph('plain', '#17191b', x, s * 1.5, z, s * .25, s * .3, s * .25); } } },
   ];
   const URUT = [0, 4, 9, 2, 6, 8, 1, 3, 10, 7, 5, 11, 4, 0, 8, 9]; let n = 0, u = 0;
-  const RUAS = [['jamat', 0, 1e9, 8], ['gangmasjid', 0, 1e9, 9.5], ['serpongjaya', 0, 1e9, 11], ['puspitek', 0, 1e9, 10, 95, 480], ['masjidbuaran', 0, 1e9, 11]];
+  const RUAS = [['jamat', 0, 1e9, 8], ['gangmasjid', 0, 1e9, 9.5], ['puspitek', 0, 1e9, 10, 95, 480], ['masjidbuaran', 0, 1e9, 11]];
   for (const [id, a, b, st, x0 = -1e9, x1 = 1e9] of RUAS) { const r = ROADS.find(q => q.id === id); if (!r) continue; for (let d = Math.max(a, 6); d < Math.min(b, r.len - 6); d += st) for (const s of [-1, 1]) { if (n >= (low ? 60 : 150)) return; const e = d + (s > 0 ? st / 2 : 0) + Q() * 2, p = r.curve.getPointAt(Math.min(1, e / r.len)), t = r.curve.getTangentAt(Math.min(1, e / r.len)), nx = -t.z * s, nz = t.x * s; if (p.x < x0 || p.x > x1) continue;
     for (let c = 0; c < 6; c++) { const G = RAGAM[URUT[(u + c) % URUT.length]], o = r.w + 1.15, f = B.frame(p.x + nx * o, 0, p.z + nz * o, Math.atan2(-nx, -nz)); if (!bebas(f, -G.w / 2, G.w / 2, -G.d, -.1)) continue; G.b(f, n); reserve(f, -G.w / 2 - .1, G.w / 2 + .1, -G.d, 0); f.col(0, -G.d / 2, G.w * .7, G.d * .5, .9); n++; u += c + 1; break; } } }
 }
