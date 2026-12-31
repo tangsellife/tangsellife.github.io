@@ -1,5 +1,6 @@
 // Bangunan per posisi di Jl. Raya Puspiptek, Perempatan Viktor, kampus, dan sekolah: letak, tinggi, warna,
 // dan urutannya mengikuti keadaan jalan aslinya (Oktober 2026). Semua nama usaha fiktif, tanpa logo.
+import { sekolah } from './sekolah.js';
 import * as THREE from 'three';
 import { boxG, textSign } from './core.js';
 const lingk = new THREE.TorusGeometry(1, .09, 4, 14, 4.4), lingk2 = new THREE.TorusGeometry(1, .13, 4, 12, 3.1), roda = new THREE.TorusGeometry(.3, .09, 6, 14);
@@ -32,17 +33,7 @@ export function titik(X) {
     for (const [x, n] of [[10, 5], [-10, 4]]) { const g = Sl(x, 9.6); if (free(g, -n * 1.65, n * 1.65, -5.5, 1)) kios(g, n, rnd(x + 70)); } }
 
   // ========== SEKOLAH ISLAM (belakang kampus) ==========
-  { const J = B.frame(146, 0, 552, 0); for (const [x, m] of [[140.2, 1], [153.8, -1]]) { const g = B.frame(x, 0, 554, 0); for (const z of [.02, -.02]) { g.geo('plain', '#1d4fa0', layang, 0, .3, z * 1, m * 1.12, 1.08, 1, 0, z < 0 ? 0 : 0, 0); } g.geo('plain', '#c9962e', layang, m * .06, .55, .06, m * .84, .84, 1); g.geo('plain', '#c9962e', layang, m * .06, .55, -.06, m * .84, .84, 1); for (let k = 0; k < 5; k++) g.box('plain', '#7a5518', m * .3, 1.4 + k * .75, .08, .5, .1, .02); g.box('concrete', '#e6e1d4', 0, 0, 0, 1.4, .4, .8); g.col(0, 0, 1.2, .5, 4); }
-    for (const [x, z] of [[139.6, 557.6], [138.6, 551], [137.6, 546], [153.8, 550.5]]) spanduk(B.frame(x, 0, z), 0, 0, '#2f7fd0'); for (let k = 0; k < 14; k++) { J.box('plain', k % 2 ? '#1d4fa0' : '#f1f1ee', -7.6 + (k * .02), .0, 5 - k * .8, .14, .8, .3); }
-    const p = B.frame(150.6, 0, 543, 0); p.cbox('cat', '#efe6d2', 0, 0, 0, 2.2, 2.7, 2.2); p.hip('#a8512f', 0, 2.7, 0, 3.2, 1, 3.2); p.quad('win', '#33454d', 0, 1.6, 1.12, 1.4, 1); p.cyl('metal', '#d5d9db', -2.4, 0, 1, .04, 7, 6); p.box('plain', '#d3202a', -1.85, 6.4, 1, 1.05, .35, .02); p.box('plain', '#fff', -1.85, 6.05, 1, 1.05, .35, .02);
-    { const g = U(157, 9.5); g.box('metal', '#6a7276', -2.6, 0, 0, .1, 2, .1); g.box('metal', '#6a7276', 2.6, 0, 0, .1, 2, .1); g.box('plain', '#1d4fa0', 0, 1.6, 0, 6.4, 3.1, .12); g.sign(T(['PENDAFTARAN DIBUKA', 'TK - SD - SMP - SMA'], '#1d4fa0', '#ffe14a', 2.1), 0, 3.15, .07, 6.1, 2.9); }
-    const sayap = (x, z, w, d, ry, muka) => { const f = B.frame(x, 0, z, ry); f.cbox('cat', '#efe4cf', 0, 0, 0, w, 7.4, d); f.box('concrete', '#a59f92', 0, 0, 0, w + .1, .5, d + .1); f.gable('#a8552f', 0, 7.5, 0, w + 1.4, 2, d + 1.8); f.box('plain', '#f4efe2', 0, 7.35, 0, w + 1.2, .18, d + 1.6);
-      for (const s of [1, -1]) { const g = f.sub(0, 0, 0, s > 0 ? 0 : Math.PI); for (let u = -w / 2 + .3; u <= w / 2; u += 3.2) g.box('cat', '#2563b8', u, 0, d / 2 + .06, .5, 7.3, .16); for (let u = -w / 2 + 1.9; u < w / 2 - .6; u += 3.2) for (const y of [1.5, 5.2]) { g.box('wood', '#6b3f26', u, y - .55, d / 2 + .03, 1.7, 1.1, .06); g.quad('win', '#33454d', u, y, d / 2 + .07, 1.5, .9); }
-        if (muka || s > 0) { g.geo('roof', '#b5603a', boxG, 0, 3.3, d / 2 + 1.2, w, .1, 2.6, .28); for (let u = -w / 2 + .5; u <= w / 2; u += 3.2) { g.box('concrete', '#4a4640', u, 0, d / 2 + 2.2, .5, .9, .5); g.box('wood', '#7a4527', u, .9, d / 2 + 2.2, .32, 2, .32); } } } reserve(f, -w / 2 - .6, w / 2 + .6, -d / 2 - 2, d / 2 + 2); };
-    sayap(139, 497, 17, 5.6, -Math.PI / 2, 1); sayap(158, 490.5, 31, 5.2, 0); sayap(174, 503, 19, 5, Math.PI / 2); sayap(160.5, 499.5, 11, 4, Math.PI / 2);
-    { const f = B.frame(149, 0, 514, 0); f.cbox('cat', '#eadfc8', 0, 0, 0, 19, 9, 15); f.box('concrete', '#b9ad98', 0, 9, 0, 19.6, .5, 15.6); f.hip('#b9a98c', 0, 9.5, 0, 17, 1.6, 13); for (const s of [1, -1]) { const g = f.sub(0, 0, 0, s * Math.PI / 2 * -1); grid(g, -5.5, 5.5, 4, 5.5, 1, 9.56, 1.8, 1.4); for (let u = -7; u <= 7; u += 3.5) g.box('cat', '#2563b8', u, 0, 9.53, .5, 9, .14); } const g = f.sub(0, 0, 7.5); for (let u = -9; u <= 9; u += 3.6) g.box('cat', '#2563b8', u, 0, .04, .55, 9, .14); g.quad('win', '#33454d', 0, 1.9, .06, 4.6, 3.4); g.sign(T('SEKOLAH ISLAM BUARAN', '#eadfc8', '#1d4fa0', 9), 0, 7.4, .14, 11, 1.2); reserve(f, -10, 10, -8, 8); }
-    for (const [x, z] of [[149.5, 499.5], [167, 499.5]]) { const f = B.frame(x, 0, z); f.box('tile', '#3f8a5a', 0, .0, 0, 9.4, .05, 8); f.box('mark', '#f1f1ee', 0, .05, 0, 8.6, .01, .08); f.box('mark', '#f1f1ee', 0, .05, -3.6, 8.6, .01, .08); f.box('mark', '#f1f1ee', 0, .05, 3.6, 8.6, .01, .08); f.geo('mark', '#f1f1ee', new THREE.RingGeometry(1.1, 1.2, 24).rotateX(-Math.PI / 2), 0, .062, 0, 1, 1, 1); for (const s of [-1, 1]) { f.cyl('metal', '#d9822b', s * 4.4, 0, 0, .07, 3, 6); f.box('plain', '#fff', s * 4.1, 2.6, 0, .06, 1, 1.6); } }
-    const pr = B.frame(133.4, 0, 498); for (let k = 0; k < 7; k++) { pr.box('mark', '#d9d6cc', 0, .02, -9 + k * 3, 4, .01, .08); } for (let z = 466; z < 540; z += 9) for (const x of [127, 141.5]) if (z > 520 || x < 130) tree(x + (z > 520 ? 5 : 0), z, z % 2 ? 2 : 0, .85); place('gis', 146, 550, 'Sekolah Islam Buaran', 'school'); }
+  sekolah(X, spanduk);
 
   // ========== KAMPUS VIKTOR ==========
   { const kr = '#ece7d9', bi = '#3f74b8', bt = '#2f5f9c';

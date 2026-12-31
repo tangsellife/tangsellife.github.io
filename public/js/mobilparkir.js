@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildMotor, mobilRamai } from './kendaraan.js';
-const L = [], N = [], KM = ['matic', 'matic', 'bebek', 'matic', 'sport'], JENIS = ['avanza', 'mpv2', 'lmpv', 'city', 'avanza', 'lmpv', 'krista', 'sedan', 'lmpv', 'mpv2', 'avanza'];
+export const N = [];
+const L = [], KM = ['matic', 'matic', 'bebek', 'matic', 'sport'], JENIS = ['avanza', 'mpv2', 'lmpv', 'city', 'avanza', 'lmpv', 'krista', 'sedan', 'lmpv', 'mpv2', 'avanza'];
 export const parkirkan = (f, x, z, c, ry = 0) => { const g = f.sub(x, 0, z, ry), n = L.length; L.push({ x: g.x, y: g.y, z: g.z, ry: g.ry, c, t: JENIS[(Math.abs(Math.round(g.x * 7 + g.z * 3)) + n) % 11] }); g.col(0, 0, 1.75, 4.2, 1.42); };
-export const parkirMotor = (f, x, z, ry, c) => { const g = f.sub(x, 0, z, ry + .06); N.push({ x: g.x, y: g.y, z: g.z, ry: g.ry, c, t: KM[Math.abs(Math.round(g.x * 13 + g.z * 5)) % 5] }); g.col(0, 0, .5, 1.5, .95); };
+export const parkirMotor = (f, x, z, ry, c) => { const g = f.sub(x, 0, z, ry + .06); g.col(0, 0, .5, 1.5, .95); N.push({ x: g.x, y: g.y, z: g.z, ry: g.ry, c, t: KM[Math.abs(Math.round(g.x * 13 + g.z * 5)) % 5], k: g.B.cols[g.B.cols.length - 1] }); };
 // Versi ringan: titik yang berdekatan (dan searah permukaannya) dilebur jadi satu, segitiga yang gepeng dibuang.
 function ringkas(G, u, arah = true) { const A = G.attributes, P = A.position, Nn = A.normal, n = P.count, ke = new Int32Array(n), wakil = [], K = new Map(), h = (v) => Math.round(v / u);
   for (let i = 0; i < n; i++) { let k = h(P.getX(i)) + ',' + h(P.getY(i)) + ',' + h(P.getZ(i)); if (arah) { const x = Nn.getX(i), y = Nn.getY(i), z = Nn.getZ(i), a = Math.abs(x), b = Math.abs(y), c = Math.abs(z); k += b > a && b > c ? (y > 0 ? 'a' : 'b') : a > c ? (x > 0 ? 'c' : 'd') : z > 0 ? 'e' : 'f'; } let w = K.get(k); if (w === undefined) { K.set(k, w = wakil.length); wakil.push(i); } ke[i] = w; }
@@ -24,8 +25,12 @@ function bentukMotor(t) {
   g.traverse(o => { if (!o.isMesh) return; const G = o.geometry.toNonIndexed().applyMatrix4(o.matrixWorld), n = G.attributes.position.count, C = G.attributes.color; for (const cat of [1, 0]) { const id = []; for (let i = 0; i < n; i += 3) { const p = C && C.getY(i) < .02 && C.getX(i) > .06 && Math.abs(C.getX(i) - C.getZ(i)) < .02; /* penanda cat, termasuk versi gelapnya */ if (!!p === !!cat) id.push(i, i + 1, i + 2); } if (!id.length) continue; const H = new THREE.BufferGeometry(); for (const k of Object.keys(G.attributes)) { if (k === 'uv') continue; const a = G.attributes[k], z = a.itemSize, out = new Float32Array(id.length * z); id.forEach((v, j) => { for (let q = 0; q < z; q++) out[j * z + q] = cat && k === 'color' ? C.getX(v) : [a.getX, a.getY, a.getZ, a.getW][q].call(a, v); }); H.setAttribute(k, new THREE.BufferAttribute(out, z)); } const kk = o.material.uuid + cat + Object.keys(H.attributes).sort().join(); if (!K.has(kk)) K.set(kk, { M: o.material, cat, L: [] }); K.get(kk).L.push(H); } });
   return [...K.values()].map(o => ({ M: o.M, cat: o.cat, G: mergeVertices(mergeGeometries(o.L)) }));
 }
+// motor parkir yang sedang dibawa pemain: gambar dan tabrakannya dimatikan, lalu dikembalikan
+const NOL = new THREE.Matrix4().makeScale(0, 0, 0);
+export function ambilMotor(o) { o.pakai = 1; o.m0 = new THREE.Matrix4(); o.im[0].getMatrixAt(o.i, o.m0); for (const m of o.im) { m.setMatrixAt(o.i, NOL); m.instanceMatrix.needsUpdate = true; } if (o.k) { o.y01 = [o.k.y0, o.k.y1]; o.k.y0 = o.k.y1 = -99; } }
+export function taruhMotor(o) { o.pakai = 0; for (const m of o.im) { m.setMatrixAt(o.i, o.m0); m.instanceMatrix.needsUpdate = true; } if (o.k) [o.k.y0, o.k.y1] = o.y01; }
 export function motorParkirSemua(scene) { const P = {}, K = new Map(), m4 = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color(); for (const o of N) { const k = Math.floor(o.x / 70) + ',' + Math.floor(o.z / 70) + ',' + o.t; if (!K.has(k)) K.set(k, []); K.get(k).push(o); }
-  for (const [k, A] of K) { const t = k.split(',')[2]; pasangKelompok(scene, P[t] ||= bentukMotor(t), A, (m, cat) => A.forEach((o, i) => { m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y + .01, o.z), q.setFromEuler(e.set(0, o.ry, .1)), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), 105, 26, .08, .12); }
+  for (const [k, A] of K) { const t = k.split(',')[2]; pasangKelompok(scene, P[t] ||= bentukMotor(t), A, (m, cat) => A.forEach((o, i) => { (o.im ||= []).push(m); o.i = i; m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y + .01, o.z), q.setFromEuler(e.set(0, o.ry, .1)), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), 105, 26, .08, .12); }
   if (typeof window !== 'undefined') window.__bentuk = P, window.__motor = [N.length, K.size, Object.fromEntries(Object.entries(P).map(([t, l]) => [t, l.map(b => b.G.attributes.position.count)]))]; }
 export function mobilParkir(scene, low) {
   motorParkirSemua(scene);
