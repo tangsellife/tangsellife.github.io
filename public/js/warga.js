@@ -2,6 +2,7 @@
 // dipasang ke kerangka orang di game ini. Dimuat belakangan supaya game cepat terbuka.
 import * as THREE from 'three';
 import { enhance } from './core.js';
+import { bobotTambahan } from './gerak.js';
 const muat = new Map(), sama = { ibu2: 'ibu', ibu3: 'ibu' };
 // seragam: memakai badan yang sama, hanya warna kain di gambar kulitnya yang diubah per bagian
 const LDB = 1024, putih = (p, i, a, b, c, L) => { p[i] = Math.min(255, a * L); p[i + 1] = Math.min(255, b * L); p[i + 2] = Math.min(255, c * L); };
@@ -30,15 +31,15 @@ export const ringan = { on: 0 }; const IRIT = { ibu4: 'ibu3', ibu5: 'ibu2', bati
 function jahit(im, f) { const c = document.createElement('canvas'), W = 1024, H = 768, g = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = H; g.drawImage(im, 0, 0, W, H); const D = g.getImageData(0, 0, W, 512), p = D.data; for (let y = 0; y < 512; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, a = p[i] / 255, b = p[i + 1] / 255, d = p[i + 2] / 255, mx = Math.max(a, b, d), mn = Math.min(a, b, d), k = mx - mn; if (mx < .035) continue; let h = 0; if (k > .001) h = (mx === a ? ((b - d) / k + 6) % 6 : mx === b ? (d - a) / k + 2 : (a - b) / k + 4) * 60; f(p, i, x, y, h, mx ? k / mx : 0, mx); } g.putImageData(D, 0, 0); const o = document.createElement('canvas'); o.width = 768; o.height = 576; o.getContext('2d').drawImage(c, 0, 0, 768, 576); return o; }
 const biner = (b) => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
 async function gambar(t, ubah) { const b = new Blob([biner(t)], { type: 'image/webp' }); let im; try { im = await createImageBitmap(b, { imageOrientation: 'none', premultiplyAlpha: 'none' }); } catch { im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); } if (ubah) im = jahit(im, ubah); const x = new THREE.Texture(im); x.flipY = false; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; x.needsUpdate = true; return x; }
-function bentuk({ m, g }) {
-  const B = biner(g); let o = 0; const ambil = (T, n) => { const a = new T(B, o, n); o += a.byteLength; o += (4 - o % 4) % 4; return a; }, n = m.n, p = ambil(Int16Array, n * 3), nr = ambil(Int8Array, n * 4), u = ambil(Uint16Array, n * 2), si = ambil(Uint8Array, n * 4), sw = ambil(Uint8Array, n * 4), A = ambil(Uint16Array, m.a), C = ambil(Uint16Array, m.b); const P = new Float32Array(n * 3); for (let i = 0; i < P.length; i++) P[i] = p[i] / 16000;
+function bentuk({ m, g }, rambut) {
+  const B = biner(g); let o = 0; const ambil = (T, n) => { const a = new T(B, o, n); o += a.byteLength; o += (4 - o % 4) % 4; return a; }, n = m.n, p = ambil(Int16Array, n * 3), nr = ambil(Int8Array, n * 4), u = ambil(Uint16Array, n * 2), si = ambil(Uint8Array, n * 4), sw = ambil(Uint8Array, n * 4), A = ambil(Uint16Array, m.a), C = ambil(Uint16Array, m.b); const P = new Float32Array(n * 3); for (let i = 0; i < P.length; i++) P[i] = p[i] / 16000; bobotTambahan(n, (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], si, sw, 255, rambut);
   for (let i = 0; i < n; i++) { const y = nr[i * 4 + 1]; nr[i * 4 + 1] = nr[i * 4 + 2]; nr[i * 4 + 2] = -y; } // arah permukaan tersimpan dengan sumbu tegak Z; di sini tegaknya Y
   const at = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(nr, 4, true), uv: new THREE.BufferAttribute(u, 2, true), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true) };
   return [A, C].map(ix => { const G = new THREE.BufferGeometry(); for (const k in at) G.setAttribute(k, at[k]); G.setIndex(new THREE.BufferAttribute(ix, 1)); return G; });
 }
 export function ambilWarga(id) { if (ringan.on && IRIT[id]) return ambilWarga(IRIT[id]);
   if (!muat.has(id)) muat.set(id, (async () => { const sg = SERAGAM[id], d = sg ? sg[0] : sama[id] || id, [f, tk] = await Promise.all([import(`../model/o_${d}.js`), d === id || sg ? null : import(`../model/o_${id}.js`)]), dasar = d === id ? null : await ambilWarga(d);
-    const map = await gambar((tk || f).t, sg?.[1]), mat = enhance(new THREE.MeshStandardMaterial({ map, color: '#dfd8d0', alphaTest: .45, roughness: .82, side: THREE.DoubleSide, envMapIntensity: .7 }), 'warga', { bump: 0, local: true, rim: .08 }); return { id, m: f.m, G: dasar ? dasar.G : bentuk(f), mat }; })().catch(e => { muat.delete(id); console.warn('warga', id, e); return null; }));
+    const map = await gambar((tk || f).t, sg?.[1]), mat = enhance(new THREE.MeshStandardMaterial({ map, color: '#dfd8d0', alphaTest: .45, roughness: .82, side: THREE.DoubleSide, envMapIntensity: .7 }), 'warga', { bump: 0, local: true, rim: .08 }); return { id, m: f.m, G: dasar ? dasar.G : bentuk(f, /ibu|mbak|nona|suster|adik/.test(d)), mat }; })().catch(e => { muat.delete(id); console.warn('warga', id, e); return null; }));
   return muat.get(id);
 }
 const LK = ['mas', 'mas2', 'mas3', 'pak', 'bapak', 'kemeja', 'montir', 'polo', 'haji', 'mas', 'kemeja', 'mas2'], PR = ['ibu', 'ibu2', 'ibu3', 'mbak', 'mbak2', 'nona', 'ibu', 'ibu2', 'ibu3', 'mbak2'];
