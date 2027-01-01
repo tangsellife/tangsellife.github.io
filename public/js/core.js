@@ -222,7 +222,7 @@ export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {})
 
 // ---------- pembangun geometri gabungan ----------
 const CH = 90, v3 = new THREE.Vector3(), nm = new THREE.Matrix3(), col = new THREE.Color();
-export const boxG = new THREE.BoxGeometry(1, 1, 1), cylG = {}, sphG = new THREE.SphereGeometry(1, 12, 9);
+export const boxG = new THREE.BoxGeometry(1, 1, 1), cylG = {}, sphG = new THREE.SphereGeometry(1, 12, 9), sphK = new THREE.SphereGeometry(1, 7, 5);
 const cyl = (n, t = 1) => cylG[n + '_' + t] ||= new THREE.CylinderGeometry(t, 1, 1, n);
 export const prismG = (() => { const g = new THREE.BufferGeometry(); const a = .5; // atap pelana, puncak di z=0, memanjang x
   const p = [-a, 0, a, a, 0, a, a, 1, 0, -a, 0, a, a, 1, 0, -a, 1, 0, a, 0, -a, -a, 0, -a, -a, 1, 0, a, 0, -a, -a, 1, 0, a, 1, 0, a, 0, a, a, 0, -a, a, 1, 0, -a, 0, -a, -a, 0, a, -a, 1, 0];
@@ -254,7 +254,7 @@ export class Builder {
     for (const k of this.b.values()) {
       const g = new THREE.BufferGeometry(), n = k.p.n / 3, pasang = (nama, a, z, norm) => { const q = new THREE.BufferAttribute(a, z, norm); g.setAttribute(nama, q); return q; }; const L = [pasang('position', k.p.hasil(), 3), pasang('normal', k.n.hasil(), 4, true), pasang('color', k.c.hasil(), 3, true)];
       if (k.uv.n) L.push(pasang('uv', k.uv.hasil(), 2)); const ix = k.i.hasil(); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); if (buang) for (const q of [...L, g.index]) q.onUpload(buang);
-      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * 2.1; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
+      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow', 'win', 'sign', 'glass'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * 2.1; if (m.castShadow && this.rinci && this.rinci < 110 && (k.kecil === 2 || k.mat === 'rimbun')) m.userData.bay = k.kecil === 2 ? 7 : 12; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
     } this.b.clear();
   }
 }
@@ -270,12 +270,12 @@ export class Frame {
   // kotak: x,z pusat; y dasar
   box(mat, color, x, y, z, sx, sy, sz, ry = 0) { return this.geo(mat, color, boxG, x, y + sy / 2, z, sx, sy, sz, 0, ry); }
   cbox(mat, color, x, y, z, sx, sy, sz) { this.box(mat, color, x, y, z, sx, sy, sz); return this.col(x, z, sx, sz, y + sy, y); }
-  cyl(mat, color, x, y, z, r, h, n = 10, top = 1) { return this.geo(mat, color, cyl(n, top), x, y + h / 2, z, r, h, r); }
-  rod(mat, color, a, b, r, n = 6) { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(); mt.compose(p3.copy(A).addScaledVector(D, .5), qt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()), s3.set(r, L, r)).premultiply(this.m); this.B.add(mat, cyl(n), mt, color); return this; }
+  cyl(mat, color, x, y, z, r, h, n = 10, top = 1) { if (r < .07 && n > 6) n = 6; return this.geo(mat, color, cyl(n, top), x, y + h / 2, z, r, h, r); }
+  rod(mat, color, a, b, r, n = 6) { if (r < .022 && n > 4) n = 4; const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(); mt.compose(p3.copy(A).addScaledVector(D, .5), qt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()), s3.set(r, L, r)).premultiply(this.m); this.B.add(mat, cyl(n), mt, color); return this; }
   daun(color, x, y, z, a, b = a) { return this.geo('rimbun', color, DAUN, x, y, z, a, b, a, 0, x * 7 + z * 3, 0, UVD); }
   bola(mat, color, x, y, z, a, b = a, c = a) { return this.geo(mat, color, BOLA, x, y, z, a, b, c); }
   // perdu: inti gelap ditutup kartu daun supaya tidak tampak seperti bola
-  sph(mat, color, x, y, z, a, b = a, c = a) { if (mat === 'grass' && a < 3) { this.geo('grass', col.set(color).multiplyScalar(.45).getStyle(), BOLA, x, y, z, a * .74, b * .74, c * .74); this.geo('rimbun', color, DAUN, x, y, z, a * 1.12, b * 1.12, c * 1.12, 0, x * 5 + z, 0, UVD); if (a > .4) this.geo('rimbun', color, DAUN, x, y - b * .15, z, a * 1.12, b, c * 1.12, .5, x * 3 + z * 2 + 2, .4, UVD); return this; } return this.geo(mat, color, sphG, x, y, z, a, b, c); }
+  sph(mat, color, x, y, z, a, b = a, c = a) { if (mat === 'grass' && a < 3) { this.geo('grass', col.set(color).multiplyScalar(.45).getStyle(), BOLA, x, y, z, a * .74, b * .74, c * .74); this.geo('rimbun', color, DAUN, x, y, z, a * 1.12, b * 1.12, c * 1.12, 0, x * 5 + z, 0, UVD); if (a > .4) this.geo('rimbun', color, DAUN, x, y - b * .15, z, a * 1.12, b, c * 1.12, .5, x * 3 + z * 2 + 2, .4, UVD); return this; } return this.geo(mat, color, Math.max(a, b, c) < .13 ? sphK : sphG, x, y, z, a, b, c); }
   gable(color, x, y, z, sx, h, sz, ry = 0, mat = 'roof') { return this.geo(mat, color, prismG, x, y, z, sx, h, sz, 0, ry); }
   hip(color, x, y, z, sx, h, sz, ry = 0) { return this.geo('roof', color, hipG, x, y, z, sx, h, sz, 0, ry); }
   quad(mat, color, x, y, z, w, h, ry = 0, rx = 0) { return this.geo(mat, color, planeG, x, y, z, w, h, 1, rx, ry); }

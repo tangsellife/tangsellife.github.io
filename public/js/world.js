@@ -21,6 +21,7 @@ import { kantor } from './kantor.js';
 import { jalan7 } from './jalan7.js';
 import { toko7 } from './toko7.js';
 import { tempat8 } from './tempat8.js';
+import { tempat9 } from './tempat9.js';
 import { lantai2, L2 } from './lantai2.js';
 export { L2 };
 import { jalur } from './jalur.js';
@@ -506,7 +507,7 @@ export function buildWorld(scene, q) {
   // ---- kawasan Puspitek ----
   { // gerbang digeser ke titik pertama yang kedua tiangnya benar-benar di luar badan jalan
     const r = road('puspa'), di = r.w + 1.5; let i0 = 3, f; for (; i0 < r.s.length - 2; i0++) { const a = r.s[i0], b = r.s[i0 + 1], h = Math.atan2(a.x - b.x, a.z - b.z), c = Math.cos(h), s = Math.sin(h); if ([-1, 1].every(q => [[0, 0], [1, 0], [-1, 0], [0, 1.2], [0, -1.2]].every(([u, v]) => maskAt(a.x + (q * di + u) * c + v * s, a.z - (q * di + u) * s + v * c) !== 1))) break; } const p0 = r.s[i0], p1 = r.s[i0 + 1]; f = FR.gerbang = B.frame(p0.x, 0, p0.z, Math.atan2(p0.x - p1.x, p0.z - p1.z)); f.lebar = r.w; window.__gb = i0; for (const q of [-1, 1]) f.cbox('plaster', '#d8dcdc', q * di, 0, 0, 1.6, 6.5, 1.8); f.box('concrete', '#e8e8e2', 0, 6.3, 0, di * 2 + 2.4, 1.5, 1.4); f.sign(S(['KAWASAN PUSPIPTEK', 'Sains dan Teknologi'], 'biru', 7), 0, 7.05, .72, 9.5, 1.3); place('puspitek', p0.x, p0.z, 'Kawasan Puspiptek');
-    [[-520, 640, 0], [-420, 650, 1], [-530, 740, 1], [-440, 745, 0], [-540, 830, 0], [-440, 840, 1]].forEach(([x, z, k], i) => { const g2 = along('puspa', x, z, 13, i === 2 ? 'lab' : null); const fl = 3 + k; g2.cbox('plaster', '#dfe3e0', 0, 0, -6, 30, fl * 3.6, 13); for (let y = 0; y < fl; y++) { g2.box('concrete', '#a7aba8', 0, y * 3.6 + 2.9, .55, 30.2, .5, .3); for (let u = -13.5; u <= 13.5; u += 3) if (!(y === 0 && Math.abs(u) < 2)) g2.quad('win', '#3d5561', u, y * 3.6 + 1.85, .54, 2.5, 1.7); } g2.box('plain', '#41525c', 0, 0, 1.6, 6, .2, 3); g2.box('concrete', '#c9cdc9', 0, 3, 1.8, 6.4, .3, 3.4); g2.quad('win', '#5c7680', 0, 1.6, .56, 3.4, 2.8); g2.sign(S(['LAB MATERIAL', 'LAB ENERGI', 'PUSAT DATA', 'INKUBATOR TEKNOLOGI', 'LAB KIMIA', 'AUDITORIUM'][i], 'biru', 7), 0, fl * 3.6 - .75, .75, 7, 1); if (i === 2) { const [a, b] = g2.w(0, 3.6); place('datacenter', a, b, 'Pusat Data Puspiptek'); act('datacenter', a, 0, b, 'Pusat Data', 3); } if (i === 5) { const [a, b] = g2.w(0, 3.6); place('auditorium', a, b, 'Auditorium Puspiptek'); act('auditorium', a, 0, b, 'Auditorium', 3); } reserve(g2, -16, 16, -14, 5); });
+    [[-520, 640, 0], [-420, 650, 1], [-530, 740, 1], [-440, 745, 0], [-540, 830, 0], [-440, 840, 1]].forEach(([x, z, k], i) => { const g2 = along('puspa', x, z, 13, i === 2 ? 'lab' : null); (B.lab ||= [])[i] = g2; const fl = 3 + k; g2.cbox('plaster', '#dfe3e0', 0, 0, -6, 30, fl * 3.6, 13); for (let y = 0; y < fl; y++) { g2.box('concrete', '#a7aba8', 0, y * 3.6 + 2.9, .55, 30.2, .5, .3); for (let u = -13.5; u <= 13.5; u += 3) if (!(y === 0 && Math.abs(u) < 2)) g2.quad('win', '#3d5561', u, y * 3.6 + 1.85, .54, 2.5, 1.7); } g2.box('plain', '#41525c', 0, 0, 1.6, 6, .2, 3); g2.box('concrete', '#c9cdc9', 0, 3, 1.8, 6.4, .3, 3.4); g2.quad('win', '#5c7680', 0, 1.6, .56, 3.4, 2.8); g2.sign(S(['LAB MATERIAL', 'LAB ENERGI', 'PUSAT DATA', 'INKUBATOR TEKNOLOGI', 'LAB KIMIA', 'AUDITORIUM'][i], 'biru', 7), 0, fl * 3.6 - .75, .75, 7, 1); if (i === 2) { const [a, b] = g2.w(0, 3.6); place('datacenter', a, b, 'Pusat Data Puspiptek'); act('datacenter', a, 0, b, 'Pusat Data', 3); } if (i === 5) { const [a, b] = g2.w(0, 3.6); place('auditorium', a, b, 'Auditorium Puspiptek'); act('auditorium', a, 0, b, 'Auditorium', 3); } reserve(g2, -16, 16, -14, 5); });
     // kampus di Perempatan Viktor
     const k = along('puspitek', 185, 538, 14, 'kampus'); }
   place('viktor', 47, 565, 'Perempatan Viktor'); 
@@ -541,7 +542,7 @@ export function buildWorld(scene, q) {
   for (let i = 0, n = 0; i < 6000 && n < (low ? 110 : 330); i++) { const x = 20 + R() * 760, z = 190 + R() * 540, f = B.frame(x, 0, z, Math.round(R() * 4) * Math.PI / 2 + (R() - .5) * .16), w = 7 + R() * 2.4, fl = R() < .3 ? 2 : 1; if (!free(f, -w / 2 - .4, w / 2 + .4, -10.6, .4)) continue; house(f, { w, d: 10.4, floors: fl, wall: pick(WALL), roof: pick(ROOF), lite: true, belakang: 1 }); n++; if (R() < .5) { const [u, v] = f.w(w / 2 + 1.5, -3); if (!maskAt(u, v)) tree(u, v, pick([0, 0, 3, 2]), .7 + R() * .4); } }
   isiGang(low);
   villa({ ...VX, scene, STAF, HOUSES, lampPost, LAMPS }); latte({ ...VX, STAF, LAMPS, act }); kemah({ ...VX, STAF, LAMPS, act }); jalur({ ...VX, STAF });
-  mobilParkir(scene, low, q);
+
   isiLahan({ B, ROADS, reserve, free, rnd, tree, pick, low, STAF });
   massa({ B, scene, ROADS, bebas: free, reserve, low, tree });
   // gapura gang, spanduk
@@ -558,6 +559,8 @@ export function buildWorld(scene, q) {
   { const g = [], q = rnd(77); for (const [a0, a1, n, h, d] of [[-2.5, -1.95, 26, 190, 1900], [2.45, 3.05, 40, 250, 2300], [-1.7, -1.2, 14, 110, 1700], [1.2, 1.9, 16, 120, 2000]]) for (let i = 0; i < n; i++) { const a = lerp(a0, a1, q()), r = d * (.86 + q() * .35), w = 26 + q() * 46, H2 = h * (.22 + q() ** 2 * .9), b = new THREE.BoxGeometry(w, H2, 30).rotateY(a).translate(Math.sin(a) * r, H2 / 2 - 6, Math.cos(a) * r); g.push(b); if (q() < .3) g.push(new THREE.BoxGeometry(w * .4, H2 * .16, 12).rotateY(a).translate(Math.sin(a) * r, H2 * 1.06 - 6, Math.cos(a) * r)); }
     const m = new THREE.Mesh(merge(g), new THREE.MeshBasicMaterial({ color: '#8fa3b5', fog: false })); m.frustumCulled = false; m.userData.noAO = true; scene.add(m); water.kota = m; }
   { const p = [], id = []; const n = 90; for (let i = 0; i <= n; i++) { const x = -3600 + i * 80, e = Math.exp(-((x - 300) ** 2) / 5e5) * 520 + Math.exp(-((x - 900) ** 2) / 2.2e5) * 330 + Math.exp(-((x + 1500) ** 2) / 6e5) * 400 + 60 * Math.sin(x * .004) + 26 * Math.sin(x * .017); p.push(x, -10, 3300, x, Math.max(16, e * .62), 3300); if (i < n) { const k = i * 2; id.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setIndex(id); const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: '#8fa3b5', fog: false, side: THREE.DoubleSide })); m.frustumCulled = false; scene.add(m); water.mount = m; }
+  tempat9({ B, low, tree, PLACES });
+  mobilParkir(scene, low, q);
   interiors(); plantTrees(scene, low); B.build(scene); colliders = new Collider(B.cols);
   // kereta
   for (let i = 0; i < 6; i++) { const t = trainMesh(); scene.add(t); TRAIN.cars.push(t); }
