@@ -1,7 +1,7 @@
 // Partikel: asap knalpot, uap masakan, cipratan air, debu, percikan.
 import * as THREE from 'three';
 import { U } from './core.js';
-const N = 420, K = { asap: [1.3, .1, .75, .62, .5, .5, .5, .26], uap: [2.2, .12, .8, .95, .95, .95, .95, .2], bakar: [3, .2, 1.5, .8, .78, .76, .72, .3], air: [.5, .035, .09, 0, .8, .88, .95, .55], kabut: [.55, .12, .5, .3, .82, .88, .93, .2], debu: [1.1, .15, .9, .3, .62, .52, .4, .22], api: [.35, .03, .01, 0, 4, 2.2, .6, 1], riak: [.42, .02, .13, 0, .85, .9, .95, .5] };
+const N = 420, K = { asap: [1.3, .1, .75, .62, .5, .5, .5, .26], uap: [2.2, .12, .8, .95, .95, .95, .95, .2], bakar: [3, .2, 1.5, .8, .78, .76, .72, .3], air: [.5, .035, .09, 0, .8, .88, .95, .55], kabut: [.55, .12, .5, .3, .82, .88, .93, .2], debu: [1.1, .15, .9, .3, .62, .52, .4, .22], api: [.35, .03, .01, 0, 4, 2.2, .6, 1], lidah: [.5, .3, .07, 2.4, 3.6, 1.35, .28, .75], hitam: [2.4, .25, 1.5, .9, .07, .07, .075, .5], riak: [.42, .02, .13, 0, .85, .9, .95, .5] };
 let A, B, C, mesh, i = 0; const P = Array.from({ length: N }, () => ({ l: 0 }));
 export function initFx(scene) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); B = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); A.usage = B.usage = THREE.DynamicDrawUsage; g.setAttribute('a', A); g.setAttribute('b', B); g.instanceCount = N;
