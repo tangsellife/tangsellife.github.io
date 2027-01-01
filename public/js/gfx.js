@@ -120,6 +120,7 @@ export function update(dt, h, wet, P, area, lampOn) { // P posisi pemain
 // kompilasi shader paralel di driver sebelum gambar pertama, supaya layar tidak membeku
 export async function hangatkan() { try { const t = R.getRenderTarget(); if (comp) R.setRenderTarget(comp.readBuffer); const p = R.compileAsync(S, C); R.setRenderTarget(t); await Promise.race([p, new Promise(r => setTimeout(r, 6000))]); } catch (e) { console.warn('hangatkan', e.message); } }
 let rz = false; export function render(dt) { if (rz) { rz = false; resize(); } U.uProj.value.copy(C.projectionMatrix); if (ao) ao.enabled = !gfx.noGT; comp ? comp.render(dt) : R.render(S, C); if (!gfx.kunci) atur(); }
+gfx.gambar = render; gfx.lapis = () => comp?.passes; // untuk mengukur beban kartu grafis
 // Penyesuai otomatis: menilai rata-rata tiap 1,6 detik dan butuh dua penilaian buruk beruntun, jadi satu sendatan tidak
 // menurunkan gambar. Urutannya: jarak pandang dan bayangan dulu, baru ketajaman, dan tidak pernah di bawah dasar().
 let t0 = 0, wk = 0, jm = 0, buruk = 0, baik = 0, plafon = 9, plafonT = 0, mulai = 0;
