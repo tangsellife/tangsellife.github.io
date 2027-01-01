@@ -17,6 +17,8 @@ import { dalam5 } from './kampus5.js';
 import { dalam7 } from './kampus7.js';
 import { lantaiDua } from './sekolah10.js';
 import { dalamLab } from './sekolah12.js';
+import { peron } from './peron.js';
+import { buatGerbong, gerbongDalam } from './kereta.js';
 import { dalam4 } from './kampus4.js';
 import { dalamSekolah } from './sekolah3.js';
 import { kantor } from './kantor.js';
@@ -346,9 +348,7 @@ function plantTrees(scene, low) {
 
 // ---------- kereta ----------
 function stationBuild(f, name) {
-  for (const z of [5.8, -5.8]) { f.box('concrete', '#a7a39a', 0, 0, z, 100, 1, 5); f.box('mark', '#f1c232', 0, 1, z + (z > 0 ? -2.2 : 2.2), 100, .02, .35); f.col(0, z, 100, 5, 1.0);
-    for (let i = -42; i <= 42; i += 14) { f.cyl('metal', '#5b6a70', i, 1, z, .13, 3.4, 8); f.box('emis', '#f0f6ff', i + 7, 4.15, z, 3, .06, .16); f.cbox('metal', '#48666f', i + 4, 1, z + (z > 0 ? 1.5 : -1.5), 2.2, .45, .4); }
-    f.box('metal', '#b8c4c8', 0, 4.4, z, 94, .16, 6); f.sign(S(name, 'biru', 6), -20, 3.4, z + .1, 6, 1); f.sign(S(name, 'biru', 6), -20, 3.4, z - .1, 6, 1, Math.PI); f.sign(S(name, 'biru', 6), 25, 3.4, z + .1, 6, 1); f.sign(S(name, 'biru', 6), 25, 3.4, z - .1, 6, 1, Math.PI); }
+  peron(f, name, STAF);
   // bangunan stasiun + tangga
   f.box('concrete', '#c2beb4', 0, 0, 13, 40, .3, 9); f.box('concrete', '#b2aea4', 0, .3, 9.4, 40, .35, 1.4); f.box('concrete', '#b2aea4', 0, .3, 8.7, 40, .7, .6);
   f.cbox('plaster', '#e9ecec', -13, .3, 13.5, 13, 5, 6); f.cbox('plaster', '#e9ecec', 13, .3, 13.5, 13, 5, 6); if (name === 'SERPONG') stasiunAtas(f, name, HEMAT); else { f.gable('#7c4632', 0, 5.6, 13.2, 44, 2.6, 11, 0); f.box('metal', '#dfe6e8', 0, 5.3, 13.2, 42, .3, 9.6); f.sign(S(['STASIUN ' + name, 'KRL Commuter Line'], 'putih', 6, { stripe: '#2f9e4f' }), 0, 6.6, 18.7, 10, 1.7); f.box('plain', '#ddd', 0, 5.75, 18.6, 10.2, 1.75, .15); }
@@ -366,15 +366,6 @@ const JR = { plain: 430, metal: 230, wood: 230, fabric: 230, tile: 260, mark: 26
 // tandai jarak pandang tiap benda; gfx.js yang menyembunyikannya
 export function tandaiJauh(scene) { const t = (o, jr) => { const s = o.isInstancedMesh ? o.boundingSphere : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); if (!s) return; o.userData.pst = [s.center.x, s.center.z, s.radius]; if (jr) o.userData.jr = jr; }; for (const o of scene.children) { if (o.isMesh && !o.matrixAutoUpdate) t(o, o.userData.jr || (!o.isInstancedMesh && JR[o.name])); if (o.name === 'massa') for (const m of o.children) if (m.isInstancedMesh) t(m, m.userData.jr || 560); } }
 export const CROSS = []; // perlintasan sebidang {x,z,s,h}
-function trainMesh() {
-  const g = new THREE.Group(), b = new Builder(); const f = b.frame(0, 0, 0, 0);
-  f.box('metal', '#d9dfe2', 0, 1.05, 0, 19.6, 2.75, 2.9); f.box('metal', '#aeb7bb', 0, 3.8, 0, 19.2, .3, 2.4); for (const x of [-5, 5]) f.box('metal', '#8b9498', x, 4.1, 0, 3.4, .3, 1.8); f.box('plain', '#2f3437', 0, .55, 0, 17, .5, 2.3);
-  for (const s of [-1, 1]) { f.box('plain', '#c8262c', 0, 1.45, s * 1.456, 19.6, .22, .02); f.box('plain', '#c8262c', 0, 3.42, s * 1.456, 19.6, .08, .02); for (const x of [-7.4, -2.5, 2.5, 7.4]) { f.box('metal', '#eef2f3', x, 1.1, s * 1.46, 1.5, 2.2, .03); f.quad('win', '#26343a', x - .36, 2.45, s * 1.482, .5, 1, s > 0 ? 0 : Math.PI); f.quad('win', '#26343a', x + .36, 2.45, s * 1.482, .5, 1, s > 0 ? 0 : Math.PI); } for (const x of [-4.95, 0, 4.95]) f.quad('win', '#26343a', x, 2.5, s * 1.47, 2.6, 1, s > 0 ? 0 : Math.PI); }
-  for (const x of [-7, 7]) for (const s of [-.7, .7]) for (const k of [-.9, .9]) f.geo('metal', '#4a4f52', new THREE.CylinderGeometry(.42, .42, .12, 14), x + k, .42, s, 1, 1, 1, Math.PI / 2);
-  for (const s of [-1, 1]) f.quad('win', '#26343a', s * 9.82, 2.55, 0, 2.1, 1.2, s * Math.PI / 2);
-  for (const s of [-1, 1]) { f.rod('metal', '#4a5054', [1.2, 4.4, s * .5], [-.4, 5.1, s * .5], .03, 4); f.rod('metal', '#4a5054', [-.4, 5.1, s * .5], [1, 5.84, s * .5], .03, 4); } f.box('metal', '#3a3f42', 1, 5.84, 0, .12, .05, 1.7);
-  b.build(g); return g;
-}
 
 // ---------- susun dunia ----------
 export let homeDoor, colliders; export const CARSPOT = {}; export const water = []; export const TILES = []; export const TRASH = [];
@@ -572,7 +563,7 @@ let SCN; export function buildWorld(scene, q) { SCN = scene;
   mobilParkir(scene, low, q);
   interiors(); plantTrees(scene, low); B.build(scene); colliders = new Collider(B.cols);
   // kereta
-  for (let i = 0; i < 6; i++) { const t = trainMesh(); scene.add(t); TRAIN.cars.push(t); }
+  for (let i = 0; i < 6; i++) { const t = buatGerbong(i); scene.add(t); TRAIN.cars.push(t); }
   // air: planar reflection
   const wsh = { name: 'Air', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uNoise: U.uNoise, uT: U.uTime, uSun: U.uSun, uSunCol: U.uSunCol, uSky: U.uSky, fogC: { value: new THREE.Color() }, fogD: { value: .002 } },
     vertexShader: 'uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -727,10 +718,7 @@ function interiors() {
   // KANTOR JAKARTA (lantai atas)
   kantor({ B, A: AREA.office, room, act, LIGHTS, STAF, low: HEMAT });
   // GERBONG KRL
-  { const A = AREA.train, f = B.frame(A.x, A.y, A.z), L = 19; f.box('plain', '#8d979a', 0, -.1, 0, L, .1, 2.8); f.box('plain', '#eef0ee', 0, 2.35, 0, L, .1, 2.8); LIGHTS.train.push([A.x - 6, 2.1, A.z], [A.x, 2.1, A.z], [A.x + 6, 2.1, A.z]);
-    for (const s of [-1, 1]) { f.col(0, s * 1.4, L, .1, 2.4); f.box('plain', '#e9ecea', 0, 0, s * 1.4, L, .85, .08); f.box('plain', '#e9ecea', 0, 1.85, s * 1.4, L, .5, .08); for (const x of [-9.4, -6.6, -4.9, -3.3, -1.7, 1.7, 3.3, 4.9, 6.6, 9.4]) f.box('plain', '#e9ecea', x, .8, s * 1.4, .28, 1.1, .08); for (const x of [-5.75, -2.5, 2.5, 5.75].filter((_, i) => i === 1 || i === 2)) { f.box('metal', '#c9d0d3', x, 0, s * 1.37, 1.3, 1.95, .05); f.quad('win', '#5c7680', x - .3, 1.4, s * 1.33, .4, .7, s > 0 ? Math.PI : 0); f.quad('win', '#5c7680', x + .3, 1.4, s * 1.33, .4, .7, s > 0 ? Math.PI : 0); }
-      for (const [x, w] of [[-6.4, 5.6], [0, 3], [6.4, 5.6]]) { f.cbox('plain', '#2f8f5b', x, .4, s * 1.1, w, .1, .5); f.box('plain', '#2f8f5b', x, .55, s * 1.32, w, .5, .08); } f.box('plain', '#1f5fb0', 0, 2.05, s * 1.35, 3, .24, .03); f.sign(S('Serpong - Rawa Buntu - Sudimara - Jurang Mangu - Pondok Ranji - Kebayoran - Palmerah - Tanah Abang', 'putih', 14, { h: 90 }), 0, 2.17, s * 1.33, 3.2, .23, s > 0 ? Math.PI : 0); f.rod('metal', '#ccd3d6', [-9, 2, s * .75], [9, 2, s * .75], .015); for (let x = -8.5; x < 9; x += .55) { f.rod('plain', '#f1b51c', [x, 2, s * .75], [x, 1.78, s * .75], .012); f.geo('plain', '#f4f4ef', new THREE.TorusGeometry(.06, .012, 6, 12), x, 1.72, s * .75, 1, 1, 1); } }
-    f.cbox('plain', '#e9ecea', -9.5, 0, 0, .1, 2.4, 2.8); f.cbox('plain', '#e9ecea', 9.5, 0, 0, .1, 2.4, 2.8); for (const x of [-3.4, 3.4]) for (const s of [-.8, .8]) f.rod('metal', '#ccd3d6', [x, 0, s], [x, 2.35, s], .02); for (let x = -8; x <= 8; x += 3.2) f.box('glow', '#f6faff', x, 2.31, 0, 2.2, .04, .22);
+  { const A = AREA.train, f = B.frame(A.x, A.y, A.z); gerbongDalam(f); LIGHTS.train.push([A.x - 6, 2.1, A.z], [A.x, 2.1, A.z], [A.x + 6, 2.1, A.z]);
   }
 }
 export const luarKereta = []; // hanya tampak saat naik KRL

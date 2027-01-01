@@ -46,7 +46,15 @@ async def main():
             await idle(p,1100); await flush(p)
         chk('kerja tugas',await S(p,"return G.daily.l.find(t=>t.e==='kerjaTugas').c>=2"))
         # KRL
-        await S(p,"G.min=420;P.area='out';[P.x,P.z]=W.FR.stRabun.w(0,12);t.doAct(W.INTERACT.find(a=>a.st==='stRabun'))"); await pick(p,'Sudirman'); await idle(p,2600); chk('di gerbong',await S(p,"return P.area==='train'&&!!t.trip()")); await p.screenshot(path='/tmp/v_krl.png'); await S(p,"t.trip().e=1;t.trip().t=60"); await idle(p,3500); chk('sampai kantor',await S(p,"return P.area==='office'&&P.y===60"))
+        await S(p,"G.min=420;P.area='out';[P.x,P.z]=W.FR.stRabun.w(0,12);t.doAct(W.INTERACT.find(a=>a.st==='stRabun'))"); await pick(p,'Sudirman'); await pick(p,'Dekat tangga'); await idle(p,1800)
+        async def maju(f,n=90):
+            for _ in range(n):
+                if await S(p,"t.maju(10);return %s"%f): return True
+                await idle(p,120)
+            return False
+        uang=await S(p,"return G.money"); chk('war KRL: kereta datang, pintu membuka',await maju("t.war.f==='dorong'"))
+        chk('war KRL: tanpa mendorong ketinggalan kereta',await maju("t.war.f==='gagal'")); await maju("t.war.f===''"); await S(p,"t.war.auto=1"); await pick(p,'Coba lagi')
+        await idle(p,1500); chk('war KRL: berhasil masuk gerbong',await maju("t.war.f==='kursi'",140)); await maju("t.war.f===''"); await idle(p,2500); chk('di gerbong, skor tercatat',await S(p,"return P.area==='train'&&!!t.trip()&&G.stat.war>200&&document.querySelectorAll('#war').length===0")); await S(p,"t.war.auto=0"); await p.screenshot(path='/tmp/v_krl.png'); await S(p,"t.trip().e=1;t.trip().t=60"); await idle(p,3500); chk('sampai kantor',await S(p,"return P.area==='office'&&P.y===60"))
         await S(p,"t.doAct({id:'rapat'})"); [await pick(p) for _ in range(1)]; await idle(p,900); await pick(p); await idle(p,600); await S(p,"t.doAct({id:'door:pulang'})"); 
         for _ in range(8):
             await idle(p,1500); await S(p,"if(t.trip()){t.trip().e=1;t.trip().t=60}")
