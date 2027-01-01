@@ -209,7 +209,7 @@ export function signUV(key, w, h, draw) {
   const uv = [x / AT, 1 - (y + H2) / AH, (x + W2) / AT, 1 - y / AH]; cache.set(key, uv); signUV.used = rakY; if (typeof window !== 'undefined') window.__papan = [rakY, signUV.kecil, cache.size]; return uv;
 }
 export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {}) {
-  lines = [].concat(lines); const h = Math.round((o.h || 128) * .58), w = Math.round(h * aspect);
+  lines = [].concat(lines); const h = Math.round((o.h || 128) * (o.h ? .58 : aspect > 8 ? .42 : aspect > 5 ? .5 : .56)), w = Math.round(h * aspect); // papan memanjang hurufnya sudah besar di dunia, jadi cukup lebih kecil di atlas
   return signUV(lines.join('|') + bg + fg + aspect, w, h, (c) => {
     if (bg !== 'polos') { c.fillStyle = bg; c.fillRect(0, 0, w, h); }
     if (o.stripe) { c.fillStyle = o.stripe; c.fillRect(0, h * .84, w, h * .16); }
@@ -254,7 +254,7 @@ export class Builder {
     for (const k of this.b.values()) {
       const g = new THREE.BufferGeometry(), n = k.p.n / 3, pasang = (nama, a, z, norm) => { const q = new THREE.BufferAttribute(a, z, norm); g.setAttribute(nama, q); return q; }; const L = [pasang('position', k.p.hasil(), 3), pasang('normal', k.n.hasil(), 4, true), pasang('color', k.c.hasil(), 3, true)];
       if (k.uv.n) L.push(pasang('uv', k.uv.hasil(), 2)); const ix = k.i.hasil(); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); if (buang) for (const q of [...L, g.index]) q.onUpload(buang);
-      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow', 'win', 'sign', 'glass'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * 2.1; if (m.castShadow && this.rinci && this.rinci < 110 && (k.kecil === 2 || k.mat === 'rimbun')) m.userData.bay = k.kecil === 2 ? 7 : 12; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
+      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow', 'win', 'sign', 'glass'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * (this.rinci < 110 ? 2.3 : 2.1); if (m.castShadow && this.rinci && this.rinci < 110 && (k.kecil === 2 || k.mat === 'rimbun')) m.userData.bay = k.kecil === 2 ? 7 : 12; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
     } this.b.clear();
   }
 }
