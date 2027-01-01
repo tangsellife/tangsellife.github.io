@@ -14,10 +14,21 @@ function ringkas(G, u, arah = true) { const A = G.attributes, P = A.position, Nn
 // bahan yang tidak tampak di layar, hanya menjatuhkan bayangan
 const MB = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
 const gabung = (L) => { const o = []; for (const g of L) { const P = g.attributes.position, I = g.index, n = I ? I.count : P.count; for (let i = 0; i < n; i++) { const v = I ? I.getX(i) : i; o.push(P.getX(v), P.getY(v), P.getZ(v)); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(o, 3)); return G; };
-// pasang satu kelompok: dekat penuh, jauh ringkas, bayangan dari siluet kasar
-function pasangKelompok(scene, B, A, isi, jr, dk, u, ub) { const buat = (G, M, src) => { const m = new THREE.InstancedMesh(G, M, A.length); if (src) { m.instanceMatrix = src.instanceMatrix; m.instanceColor = src.instanceColor; } m.matrixAutoUpdate = false; return m; }; let s0 = null;
-  for (const b of B) { const m = buat(b.G, b.M); isi(m, b.cat); s0 ||= m; m.userData.jr = dk; m.receiveShadow = true; if (b.M.transparent) m.renderOrder = 2; m.computeBoundingSphere(); scene.add(m); if (b.J === undefined) b.J = ringkas(b.G, u); if (b.J) { const j = buat(b.J, b.M, m); j.userData = { jr, jmin: dk }; j.receiveShadow = true; j.renderOrder = m.renderOrder; j.computeBoundingSphere(); scene.add(j); } }
-  B.bay ||= ringkas(gabung(B.filter(b => !b.M.transparent).map(b => b.G)), ub, false); if (B.bay) { const y = buat(B.bay, MB, s0); y.instanceColor = null; y.castShadow = true; y.userData = { noAO: true, jr: 75 }; y.computeBoundingSphere(); scene.add(y); } }
+// Satu kolam per jenis kendaraan: tiap bingkai dipilih kendaraan mana yang tampak di kamera dan sedetail apa menurut jaraknya.
+// Tidak ada lagi kelompok per petak, jadi jumlah panggilan gambar tetap sedikit walau parkiran penuh.
+const KOLAM = [], FR = new THREE.Frustum(), MX = new THREE.Matrix4(), SP = new THREE.Sphere();
+function kolam(scene, B, A, jr, dk, u, ub, r) {
+  const n = A.length, k = { A, jr, dk, r, dekat: [], band: [] };
+  const pita = (cap, L) => { const ma = new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16), ca = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); ma.setUsage(THREE.DynamicDrawUsage); ca.setUsage(THREE.DynamicDrawUsage); const ms = L.map(([G, M, cat, bay]) => { const m = new THREE.InstancedMesh(G, M, 0); m.instanceMatrix = ma; if (cat) m.instanceColor = ca; m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; m.userData.kolam = 1; if (bay) { m.castShadow = true; m.userData.noAO = true; } else { m.receiveShadow = true; if (M.transparent) m.renderOrder = 2; } scene.add(m); return m; }); const p = { cap, ma, ca, ms, n: 0, sg: -1 }; k.band.push(p); return p; };
+  for (const b of B) if (b.J === undefined) b.J = ringkas(b.G, u);
+  pita(Math.min(n, 48), B.map(b => [b.G, b.M, b.cat])); pita(Math.min(n, 320), B.filter(b => b.J).map(b => [b.J, b.M, b.cat]));
+  B.bay ||= ringkas(gabung(B.filter(b => !b.M.transparent).map(b => b.G)), ub, false); pita(Math.min(n, 320), B.bay ? [[B.bay, MB, 0, 1]] : []); KOLAM.push(k); }
+const isiPita = (p, L) => { const n = Math.min(L.length, p.cap); let sg = n; for (let i = 0; i < n; i++) sg = (sg * 31 + L[i].no + 1) | 0; if (sg === p.sg) return; p.sg = sg; for (let i = 0; i < n; i++) { p.ma.array.set(L[i].mat.elements, i * 16); p.ca.array.set(L[i].rgb, i * 3); } for (const a of [p.ma, p.ca]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } for (const m of p.ms) { m.count = n; m.visible = n > 0; } };
+let kt = 0; const L0 = [], L1 = [], L2 = [];
+export function updKolam(C, P, luar, skala = 1, pindah) { const cari = pindah || ++kt % 8 === 0; if (luar) FR.setFromProjectionMatrix(MX.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse));
+  for (const k of KOLAM) { if (cari) { k.dekat.length = L2.length = 0; if (luar) for (const o of k.A) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d > k.jr * skala || o.pakai) continue; o.d = d; k.dekat.push(o); if (d < 62) L2.push(o); } isiPita(k.band[2], L2); }
+    L0.length = L1.length = 0; if (luar) for (const o of k.dekat) { if (o.pakai) continue; SP.center.set(o.x, o.y + .7, o.z); SP.radius = k.r; if (!FR.intersectsSphere(SP)) continue; if (Math.hypot(o.x - P.x, o.z - P.z) < k.dk && L0.length < k.band[0].cap) L0.push(o); else L1.push(o); } isiPita(k.band[0], L0); isiPita(k.band[1], L1); } }
+const siapkan = (A, mat) => { const c = new THREE.Color(); A.forEach((o, i) => { o.no = i; o.mat = mat(o); c.set(o.c); o.rgb = [c.r, c.g, c.b]; }); return A; }, perJenis = (L) => { const K = new Map(); for (const o of L) { if (!K.has(o.t)) K.set(o.t, []); K.get(o.t).push(o); } return K; };
 // pisahkan bagian bercat dari bagian lain supaya warna tiap motor bisa beda dalam satu geometri
 function bentukMotor(t) {
   { const g = buildMotor('#ffffff', t, { lite: 1 }), foto = [], lain = []; g.updateMatrixWorld(true); let ada = 0; g.traverse(o => { if (!o.isMesh || !o.material.map) return; ada = 1; (o.userData.foto ? foto : lain).push([o.geometry.clone().applyMatrix4(o.matrixWorld), o.material]); }); if (ada && t === 'matic') return [[foto, 2], [lain, 0]].map(([l, cat]) => ({ M: l[0][1], cat, G: mergeGeometries(l.map(q => q[0])) })); }
@@ -26,18 +37,16 @@ function bentukMotor(t) {
   return [...K.values()].map(o => ({ M: o.M, cat: o.cat, G: mergeVertices(mergeGeometries(o.L)) }));
 }
 // motor parkir yang sedang dibawa pemain: gambar dan tabrakannya dimatikan, lalu dikembalikan
-const NOL = new THREE.Matrix4().makeScale(0, 0, 0);
-export function ambilMotor(o) { o.pakai = 1; o.m0 = new THREE.Matrix4(); o.im[0].getMatrixAt(o.i, o.m0); for (const m of o.im) { m.setMatrixAt(o.i, NOL); m.instanceMatrix.needsUpdate = true; } if (o.k) { o.y01 = [o.k.y0, o.k.y1]; o.k.y0 = o.k.y1 = -99; } }
-export function taruhMotor(o) { o.pakai = 0; for (const m of o.im) { m.setMatrixAt(o.i, o.m0); m.instanceMatrix.needsUpdate = true; } if (o.k) [o.k.y0, o.k.y1] = o.y01; }
-export function motorParkirSemua(scene, mutu = 1) { const CM = mutu > 1 ? 70 : 22; const P = {}, K = new Map(), m4 = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color(); for (const o of N) { const k = Math.floor(o.x / CM) + ',' + Math.floor(o.z / CM) + ',' + o.t; if (!K.has(k)) K.set(k, []); K.get(k).push(o); }
-  for (const [k, A] of K) { const t = k.split(',')[2]; pasangKelompok(scene, P[t] ||= bentukMotor(t), A, (m, cat) => A.forEach((o, i) => { (o.im ||= []).push(m); o.i = i; m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y + .01, o.z), q.setFromEuler(e.set(0, o.ry, .1)), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), [72, 92, 105][mutu], [8, 12, 26][mutu], .08, .12); }
-  if (typeof window !== 'undefined') window.__bentuk = P, window.__motor = [N.length, K.size, Object.fromEntries(Object.entries(P).map(([t, l]) => [t, l.map(b => b.G.attributes.position.count)]))]; }
+export function ambilMotor(o) { o.pakai = 1; if (o.k) { o.y01 = [o.k.y0, o.k.y1]; o.k.y0 = o.k.y1 = -99; } }
+export function taruhMotor(o) { o.pakai = 0; if (o.k) [o.k.y0, o.k.y1] = o.y01; }
+export function motorParkirSemua(scene, mutu = 1) { const P = {}, e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  for (const [t, A] of perJenis(N)) kolam(scene, P[t] = bentukMotor(t), siapkan(A, o => new THREE.Matrix4().compose(new THREE.Vector3(o.x, o.y + .01, o.z), q.setFromEuler(e.set(0, o.ry, .1)), one)), [72, 92, 105][mutu], [7, 11, 24][mutu], .08, .12, 1.4);
+  if (typeof window !== 'undefined') window.__bentuk = P, window.__motor = [N.length, Object.keys(P).length, Object.fromEntries(Object.entries(P).map(([t, l]) => [t, l.map(b => b.G.attributes.position.count)]))]; }
 export function mobilParkir(scene, low, mutu = low ? 0 : 1) {
   motorParkirSemua(scene, mutu);
-  const P = {}, K = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color();
+  const P = {}, q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
   const bentuk = (t) => { if (P[t]) return P[t]; const g = mobilRamai(t, '#ffffff', { lite: 1 }), out = [], roda = []; g.updateMatrixWorld(true); g.traverse(o => { if (!o.isMesh) return; const w = o.parent !== g; const G = o.geometry.clone().applyMatrix4(o.matrixWorld); if (w) roda.push([G, o.material]); else out.push({ G, M: o.material, cat: o.userData.cat || o.geometry.attributes.aP && !o.material.transparent }); }); if (roda.length) out.push({ G: mergeGeometries(roda.map(r => r[0])), M: roda[0][1] }); return P[t] = out; };
-  for (const o of L) { const k = Math.floor(o.x / 90) + ',' + Math.floor(o.z / 90) + ',' + o.t; if (!K.has(k)) K.set(k, []); K.get(k).push(o); }
-  for (const [k, A] of K) pasangKelompok(scene, bentuk(k.split(',')[2]), A, (m, cat) => A.forEach((o, i) => { m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y, o.z), q.setFromAxisAngle(Y, o.ry), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), [110, 140, 165][mutu], [16, 24, 38][mutu], .15, .24);
+  for (const [t, A] of perJenis(L)) kolam(scene, bentuk(t), siapkan(A, o => new THREE.Matrix4().compose(new THREE.Vector3(o.x, o.y, o.z), q.setFromAxisAngle(Y, o.ry), one)), [110, 140, 165][mutu], [14, 22, 36][mutu], .15, .24, 3.2);
   if (typeof window !== 'undefined') window.__ringkas = [...Object.entries(P), ...Object.entries(window.__bentuk || {})].map(([t, B]) => [t, B.map(b => [(b.G.index || b.G.attributes.position).count / 3, b.J ? b.J.index.count / 3 : 0]), B.bay ? B.bay.index.count / 3 : 0]);
   return L.length;
 }

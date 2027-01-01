@@ -266,7 +266,7 @@ export class Frame {
   constructor(B, x, y, z, ry) { this.B = B; this.x = x; this.y = y; this.z = z; this.ry = ry; this.m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); this.c = Math.cos(ry); this.s = Math.sin(ry); }
   w(x, z) { return [this.x + x * this.c + z * this.s, this.z - x * this.s + z * this.c]; }
   sub(x, y, z, ry = 0) { const [a, b] = this.w(x, z); return new Frame(this.B, a, this.y + y, b, this.ry + ry); }
-  geo(mat, color, g, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, uv) { mt.compose(p3.set(x, y, z), qt.setFromEuler(eu.set(rx, ry, rz)), s3.set(sx, sy, sz)).premultiply(this.m); this.B.add(mat, g, mt, color, uv); return this; }
+  geo(mat, color, g, x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0, uv) { mt.compose(p3.set(x, y, z), qt.setFromEuler(eu.set(rx, ry, rz)), s3.set(sx, sy, sz)).premultiply(this.m); this.B.add(mat, g, mt, color, uv); return this; }
   // kotak: x,z pusat; y dasar
   box(mat, color, x, y, z, sx, sy, sz, ry = 0) { return this.geo(mat, color, boxG, x, y + sy / 2, z, sx, sy, sz, 0, ry); }
   cbox(mat, color, x, y, z, sx, sy, sz) { this.box(mat, color, x, y, z, sx, sy, sz); return this.col(x, z, sx, sz, y + sy, y); }
