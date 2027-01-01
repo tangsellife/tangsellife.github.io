@@ -9,10 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sed -i "s/tangsel-1/tangsel-${GITHUB_SHA::8}/" public/sw.js
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: node alat/rakit.mjs dist "${GITHUB_SHA::8}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: public }
+        with: { path: dist }
   deploy:
     needs: build
     runs-on: ubuntu-latest

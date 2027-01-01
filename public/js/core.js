@@ -254,10 +254,15 @@ export class Builder {
     for (const k of this.b.values()) {
       const g = new THREE.BufferGeometry(), n = k.p.n / 3, pasang = (nama, a, z, norm) => { const q = new THREE.BufferAttribute(a, z, norm); g.setAttribute(nama, q); return q; }; const L = [pasang('position', k.p.hasil(), 3), pasang('normal', k.n.hasil(), 4, true), pasang('color', k.c.hasil(), 3, true)];
       if (k.uv.n) L.push(pasang('uv', k.uv.hasil(), 2)); const ix = k.i.hasil(); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); if (buang) for (const q of [...L, g.index]) q.onUpload(buang);
-      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow', 'win', 'sign', 'glass'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * (this.rinci < 110 ? 2.3 : 2.1); if (m.castShadow && this.rinci && this.rinci < 110 && (k.kecil === 2 || k.mat === 'rimbun')) m.userData.bay = k.kecil === 2 ? 7 : 12; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
+      const m = satu(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow', 'win', 'sign', 'glass'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * (this.rinci < 110 ? 2.3 : 2.1); if (m.castShadow && this.rinci && this.rinci < 110 && (k.kecil === 2 || k.mat === 'rimbun')) m.userData.bay = k.kecil === 2 ? 7 : 12; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
     } this.b.clear();
   }
 }
+// Benda diam digambar sebagai satu salinan instans: shader-nya jadi sama dengan versi berinstans, sehingga kartu grafis
+// cukup menyusun satu program per bahan, bukan dua, dan lebih jarang berganti program.
+const IM1 = new THREE.InstancedBufferAttribute(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), 16);
+const IC1 = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3);
+export function satu(g, mat) { const m = new THREE.InstancedMesh(g, mat, 1); m.instanceMatrix = IM1; if (mat === M.plaster || mat === M.roof || mat === M.paint || mat === M.mobil) m.instanceColor = IC1; if (!g.boundingSphere) g.computeBoundingSphere(); m.boundingSphere = g.boundingSphere; return m; }
 const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
 const planeG = new THREE.PlaneGeometry(1, 1);
 // gumpalan daun pot: bentuk tidak rata supaya tidak seperti bola mainan
