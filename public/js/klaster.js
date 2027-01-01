@@ -1,5 +1,6 @@
 // Isi klaster Serpong Jaya: The Groove dan The Garden. Bentuk rumah, warna, jalan, dan perlengkapannya mengikuti
 // rekaman warga serta foto udara; tanpa logo pengembang.
+import { H8 } from './halaman.js';
 import * as THREE from 'three';
 import { boxG, textSign } from './core.js';
 import { RIV, LOT } from './world.js';
@@ -39,7 +40,7 @@ export function klaster(X, K, D) {
     // halaman: dua lajur beton, bak tanaman putih, rumput depan
     f.box('concrete', '#b0a797', c + m * .15, 0, .2, 3.1, .055, 4); f.box('plain', '#857d70', c + m * .15, .056, .2, .025, .004, 4); f.box('plain', '#857d70', c + m * .15, .056, .6, 3.1, .004, .025); f.box('grass', '#6f9a3c', b + m * .25, 0, .45, 2.6, .12, 3.3); f.box('cat', LIS, b + m * .25, 0, 1.25, 2.7, .36, .14); f.box('cat', LIS, b - m * 1.05, 0, .2, .14, .36, 2.2); if (Q() < .7) semak(f, b + m * .8, .3, .35 + Q() * .3); if (Q() < .5) semak(f, b, .5, .35);
     if (o.kosong) { f.box('plain', '#e8e4d6', b, 4.2, -.33, .9, .55, .02); f.sign(T('DIJUAL', '#e8e4d6', '#b3261e', 1.7), b, 4.48, -.31, .86, .5); } else { if (Q() < .68) kanopi(f, c + m * .1, pick(['#eef0ee', '#eef0ee', '#2c3033'], Q)); kendaraan(f, c + m * .1); if (Q() < .6) ac(f, c, 2.45, -1.1); }
-    if (o.ujung) for (const s of [].concat(o.ujung)) f.box('cat', '#737d88', s * (w / 2 + .05), 0, -5.4, .1, 6.45, 6.45);
+    if (o.ujung) for (const s of [].concat(o.ujung)) { f.box('cat', '#737d88', s * (w / 2 + .05), 0, -5.4, .1, 6.45, 6.45); H8.ujung.push({ f, x: s * (w / 2 + .1), s }); }
     if (k % 2 === 0) pohonMuda(f, b + m * .9, 1.7, .5 + Q() * .18); if (HOUSES) { const [x, z] = f.w(m * .1, .6); HOUSES.push({ x, z, ry: f.ry }); } reserve(f, -w / 2, w / 2, -8.7, 2.2); };
   // rumah yang masih dibangun: bata merah bertulang beton, perancah bambu, tumpukan pasir dan bata
   const staf = (f, x, z, id, anim, putar = 0) => { const [a, b] = f.w(x, z); X.STAF.push({ x: a, z: b, h: f.ry + putar, id, anim }); };
