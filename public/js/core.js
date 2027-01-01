@@ -184,7 +184,10 @@ export const M = {
 M.sign = null; // diisi atlas papan nama
 
 // ---------- atlas papan nama ----------
-const AT = 4096, AH = 6144; const cv = document.createElement('canvas'); cv.width = AT; cv.height = AH; const cx = cv.getContext('2d');
+const AT = 4096, AH = 6144; const cv = document.createElement('canvas'); cv.width = AT; cv.height = 64; let cx = cv.getContext('2d');
+// ukuran atlas mengikuti mutu gambar dan batas kanvas Safari di iPhone/iPad (16,7 juta titik)
+export function aturAtlas(q) { const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), k = Math.min([.5, .7, 1][q] ?? .7, ios ? .8 : 1); cv.width = Math.round(AT * k); cv.height = Math.round(AH * k); cx = cv.getContext('2d'); cx.scale(k, k); atlasTex.anisotropy = q ? 8 : 4; for (const a of awal) lukis(...a); awal = null; atlasTex.needsUpdate = true; }
+let awal = []; const lukis = (x, y, W2, H2, w, h, draw) => { cx.save(); cx.beginPath(); cx.rect(x, y, W2, H2); cx.clip(); cx.translate(x, y); cx.scale(W2 / w, H2 / h); draw(cx, w, h); cx.restore(); };
 const rak = []; let rakY = 0; const cache = new Map();
 export const atlasTex = new THREE.CanvasTexture(cv); atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 8;
 M.sign = new THREE.MeshStandardMaterial({ map: atlasTex, emissiveMap: atlasTex, emissive: 0xffffff, emissiveIntensity: .15, roughness: .55, alphaTest: .4 });
@@ -202,7 +205,7 @@ export function signUV(key, w, h, draw) {
   }
   if (!r) return [0, 0, 0, 0];
   const x = r.x, y = r.y; r.x += W2 + 4; signUV.kecil = (signUV.kecil || 0) + (k < 1);
-  cx.save(); cx.beginPath(); cx.rect(x, y, W2, H2); cx.clip(); cx.translate(x, y); cx.scale(W2 / w, H2 / h); draw(cx, w, h); cx.restore(); atlasTex.needsUpdate = true;
+  if (awal) awal.push([x, y, W2, H2, w, h, draw]); else lukis(x, y, W2, H2, w, h, draw); atlasTex.needsUpdate = true;
   const uv = [x / AT, 1 - (y + H2) / AH, (x + W2) / AT, 1 - y / AH]; cache.set(key, uv); signUV.used = rakY; if (typeof window !== 'undefined') window.__papan = [rakY, signUV.kecil, cache.size]; return uv;
 }
 export function textSign(lines, bg = '#1b5e3f', fg = '#fff', aspect = 4, o = {}) {
@@ -228,25 +231,30 @@ export const hipG = (() => { const g = new THREE.BufferGeometry(); const a = .5,
   const q = [[-a, 0, a], [a, 0, a], [a, 0, -a], [-a, 0, -a], [-b, 1, 0], [b, 1, 0]], f = [[0, 1, 5], [0, 5, 4], [1, 2, 5], [2, 3, 4], [2, 4, 5], [3, 0, 4]];
   g.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap(i => q[i]), 3)); g.computeVertexNormals(); return g; })();
 
+// penampung angka yang membesar sendiri: jauh lebih irit memori daripada larik biasa saat membangun dunia
+class Kotak { constructor(T, n = 1536) { this.T = T; this.a = new T(n); this.n = 0; } minta(k) { if (this.n + k > this.a.length) { const b = new this.T(Math.max(this.a.length * 2, this.n + k)); b.set(this.a); this.a = b; } const i = this.n; this.n += k; return i; } hasil() { return this.a.slice(0, this.n); } }
+// benda kecil (gagang pintu, kemasan, kaki meja) dipisah ke petak sendiri supaya hanya digambar saat dekat
+const SEDANG = new Set(['plain', 'metal', 'wood', 'concrete', 'fabric', 'cat']), LUAS = new Set(['plaster', 'roof', 'win', 'cat', 'seng', 'marmer', 'concrete', 'tile', 'sign', 'glass', 'fabric', 'asphalt', 'mark', 'paving', 'emis', 'glow', 'tanah']); // sedikit segitiga: petaknya dibuat lebar supaya jumlah gambar turun
+const RINCI = new Set(['plain', 'metal', 'wood', 'concrete', 'fabric', 'cat', 'glow', 'tanah', 'grass', 'rimbun', 'marmer', 'glass', 'tile', 'win']), CR = 60, AMB = { rimbun: .34, grass: .34, win: .4 };
 export class Builder {
-  constructor(re) { this.b = new Map(); this.cols = []; this.re = re; }
-  add(mat, geo, mtx, color, uv) { if (this.re) mat = this.re[mat] || mat;
-    v3.setFromMatrixPosition(mtx); const key = mat + '|' + Math.floor(v3.x / CH) + '|' + Math.floor(v3.z / CH);
-    let k = this.b.get(key); if (!k) this.b.set(key, k = { mat, p: [], n: [], c: [], i: [], uv: [] });
-    const P = geo.attributes.position, N = geo.attributes.normal, base = k.p.length / 3; nm.getNormalMatrix(mtx); col.set(color);
-    for (let i = 0; i < P.count; i++) {
-      v3.fromBufferAttribute(P, i).applyMatrix4(mtx); k.p.push(v3.x, v3.y, v3.z);
-      v3.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); k.n.push(v3.x, v3.y, v3.z); k.c.push(col.r, col.g, col.b);
-      if (uv) { const G = geo.attributes.uv; k.uv.push(lerp(uv[0], uv[2], G.getX(i)), lerp(uv[1], uv[3], G.getY(i))); }
-    }
-    if (geo.index) for (let i = 0; i < geo.index.count; i++) k.i.push(base + geo.index.getX(i)); else for (let i = 0; i < P.count; i++) k.i.push(base + i);
+  constructor(re, rinci) { this.b = new Map(); this.cols = []; this.re = re; this.rinci = rinci; }
+  add(mat, geo, mtx, color, uv) { if (this.re) mat = this.re[mat] || mat; const E = mtx.elements, X = E[12], Z = E[14]; let kecil = 0;
+    if (this.rinci && !uv && RINCI.has(mat)) { const g = geo.ukr ||= (geo.boundingBox || geo.computeBoundingBox(), (({ min: a, max: b }) => [b.x - a.x, b.y - a.y, b.z - a.z])(geo.boundingBox)); const s = Math.max(Math.hypot(E[0], E[1], E[2]) * g[0], Math.hypot(E[4], E[5], E[6]) * g[1], Math.hypot(E[8], E[9], E[10]) * g[2]); kecil = s < (AMB[mat] || .5) ? 1 : s < 1.5 && SEDANG.has(mat) ? 2 : 0; }
+    const c = kecil === 1 ? CR : !kecil && this.rinci && LUAS.has(mat) ? 180 : CH, key = mat + '|~^'[kecil] + Math.floor(X / c) + '|' + Math.floor(Z / c);
+    let k = this.b.get(key); if (!k) this.b.set(key, k = { mat, kecil, p: new Kotak(Float32Array), n: new Kotak(Int8Array, 2048), c: new Kotak(Uint16Array), i: new Kotak(Uint32Array, 2304), uv: new Kotak(Float32Array, 16) });
+    const P = geo.attributes.position, N = geo.attributes.normal, n = P.count, base = k.p.n / 3; nm.getNormalMatrix(mtx); col.set(color); const e = nm.elements, r = Math.min(65535, Math.round(col.r * 65535)), gg = Math.min(65535, Math.round(col.g * 65535)), bb = Math.min(65535, Math.round(col.b * 65535)); const ip = k.p.minta(n * 3), nn = k.n.minta(n * 4), ic = k.c.minta(n * 3), pa = k.p.a, na = k.n.a, ca = k.c.a, G = geo.attributes.uv;
+    for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = ip + i * 3; pa[a] = E[0] * x + E[4] * y + E[8] * z + X; pa[a + 1] = E[1] * x + E[5] * y + E[9] * z + E[13]; pa[a + 2] = E[2] * x + E[6] * y + E[10] * z + Z;
+      const u = N.getX(i), v = N.getY(i), w = N.getZ(i); let p = e[0] * u + e[3] * v + e[6] * w, q = e[1] * u + e[4] * v + e[7] * w, t = e[2] * u + e[5] * v + e[8] * w; const l = 127 / (Math.sqrt(p * p + q * q + t * t) || 1), b = nn + i * 4; na[b] = Math.round(p * l); na[b + 1] = Math.round(q * l); na[b + 2] = Math.round(t * l); const d = ic + i * 3; ca[d] = r; ca[d + 1] = gg; ca[d + 2] = bb; }
+    if (uv) { const iu = k.uv.minta(n * 2), ua = k.uv.a; for (let i = 0; i < n; i++) { ua[iu + i * 2] = lerp(uv[0], uv[2], G.getX(i)); ua[iu + i * 2 + 1] = lerp(uv[1], uv[3], G.getY(i)); } }
+    const I = geo.index, m = I ? I.count : n, ii = k.i.minta(m), ia = k.i.a; for (let i = 0; i < m; i++) ia[ii + i] = base + (I ? I.getX(i) : i);
   }
   frame(x, y, z, ry = 0) { return new Frame(this, x, y, z, ry); }
   build(parent) {
+    const buang = this.rinci ? function () { this.array = null; } : null; // salinan di memori utama dilepas begitu sudah ada di kartu grafis
     for (const k of this.b.values()) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(k.p, 3)); { const n = k.n.length / 3, N = new Int8Array(n * 4), C = new Uint16Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { N[i * 4 + j] = Math.round(k.n[i * 3 + j] * 127); C[i * 3 + j] = Math.min(65535, Math.round(k.c[i * 3 + j] * 65535)); } g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); }
-       if (k.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setIndex(k.i);
-      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow'].includes(k.mat); m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
+      const g = new THREE.BufferGeometry(), n = k.p.n / 3, pasang = (nama, a, z, norm) => { const q = new THREE.BufferAttribute(a, z, norm); g.setAttribute(nama, q); return q; }; const L = [pasang('position', k.p.hasil(), 3), pasang('normal', k.n.hasil(), 4, true), pasang('color', k.c.hasil(), 3, true)];
+      if (k.uv.n) L.push(pasang('uv', k.uv.hasil(), 2)); const ix = k.i.hasil(); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); if (buang) for (const q of [...L, g.index]) q.onUpload(buang);
+      const m = new THREE.Mesh(g, M[k.mat]); m.receiveShadow = true; m.castShadow = !['mark', 'asphalt', 'paving', 'tanah', 'emis', 'glow'].includes(k.mat) && !(k.kecil === 1 && this.rinci < 110); if (k.kecil) m.userData.jr = k.kecil === 1 ? this.rinci : this.rinci * 2.1; m.matrixAutoUpdate = false; m.name = k.mat; parent.add(m);
     } this.b.clear();
   }
 }

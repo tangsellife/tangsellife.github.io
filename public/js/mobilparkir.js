@@ -29,15 +29,15 @@ function bentukMotor(t) {
 const NOL = new THREE.Matrix4().makeScale(0, 0, 0);
 export function ambilMotor(o) { o.pakai = 1; o.m0 = new THREE.Matrix4(); o.im[0].getMatrixAt(o.i, o.m0); for (const m of o.im) { m.setMatrixAt(o.i, NOL); m.instanceMatrix.needsUpdate = true; } if (o.k) { o.y01 = [o.k.y0, o.k.y1]; o.k.y0 = o.k.y1 = -99; } }
 export function taruhMotor(o) { o.pakai = 0; for (const m of o.im) { m.setMatrixAt(o.i, o.m0); m.instanceMatrix.needsUpdate = true; } if (o.k) [o.k.y0, o.k.y1] = o.y01; }
-export function motorParkirSemua(scene) { const P = {}, K = new Map(), m4 = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color(); for (const o of N) { const k = Math.floor(o.x / 70) + ',' + Math.floor(o.z / 70) + ',' + o.t; if (!K.has(k)) K.set(k, []); K.get(k).push(o); }
-  for (const [k, A] of K) { const t = k.split(',')[2]; pasangKelompok(scene, P[t] ||= bentukMotor(t), A, (m, cat) => A.forEach((o, i) => { (o.im ||= []).push(m); o.i = i; m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y + .01, o.z), q.setFromEuler(e.set(0, o.ry, .1)), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), 105, 26, .08, .12); }
+export function motorParkirSemua(scene, mutu = 1) { const CM = mutu > 1 ? 70 : 22; const P = {}, K = new Map(), m4 = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color(); for (const o of N) { const k = Math.floor(o.x / CM) + ',' + Math.floor(o.z / CM) + ',' + o.t; if (!K.has(k)) K.set(k, []); K.get(k).push(o); }
+  for (const [k, A] of K) { const t = k.split(',')[2]; pasangKelompok(scene, P[t] ||= bentukMotor(t), A, (m, cat) => A.forEach((o, i) => { (o.im ||= []).push(m); o.i = i; m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y + .01, o.z), q.setFromEuler(e.set(0, o.ry, .1)), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), [72, 92, 105][mutu], [8, 12, 26][mutu], .08, .12); }
   if (typeof window !== 'undefined') window.__bentuk = P, window.__motor = [N.length, K.size, Object.fromEntries(Object.entries(P).map(([t, l]) => [t, l.map(b => b.G.attributes.position.count)]))]; }
-export function mobilParkir(scene, low) {
-  motorParkirSemua(scene);
+export function mobilParkir(scene, low, mutu = low ? 0 : 1) {
+  motorParkirSemua(scene, mutu);
   const P = {}, K = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color();
   const bentuk = (t) => { if (P[t]) return P[t]; const g = mobilRamai(t, '#ffffff', { lite: 1 }), out = [], roda = []; g.updateMatrixWorld(true); g.traverse(o => { if (!o.isMesh) return; const w = o.parent !== g; const G = o.geometry.clone().applyMatrix4(o.matrixWorld); if (w) roda.push([G, o.material]); else out.push({ G, M: o.material, cat: o.userData.cat || o.geometry.attributes.aP && !o.material.transparent }); }); if (roda.length) out.push({ G: mergeGeometries(roda.map(r => r[0])), M: roda[0][1] }); return P[t] = out; };
   for (const o of L) { const k = Math.floor(o.x / 90) + ',' + Math.floor(o.z / 90) + ',' + o.t; if (!K.has(k)) K.set(k, []); K.get(k).push(o); }
-  for (const [k, A] of K) pasangKelompok(scene, bentuk(k.split(',')[2]), A, (m, cat) => A.forEach((o, i) => { m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y, o.z), q.setFromAxisAngle(Y, o.ry), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), 165, 38, .15, .24);
+  for (const [k, A] of K) pasangKelompok(scene, bentuk(k.split(',')[2]), A, (m, cat) => A.forEach((o, i) => { m.setMatrixAt(i, m4.compose(new THREE.Vector3(o.x, o.y, o.z), q.setFromAxisAngle(Y, o.ry), one)); if (cat) m.setColorAt(i, c.set(o.c)); }), [110, 140, 165][mutu], [16, 24, 38][mutu], .15, .24);
   if (typeof window !== 'undefined') window.__ringkas = [...Object.entries(P), ...Object.entries(window.__bentuk || {})].map(([t, B]) => [t, B.map(b => [(b.G.index || b.G.attributes.position).count / 3, b.J ? b.J.index.count / 3 : 0]), B.bay ? B.bay.index.count / 3 : 0]);
   return L.length;
 }

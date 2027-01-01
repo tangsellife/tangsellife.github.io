@@ -85,7 +85,7 @@ function kelompok() { const st = new THREE.Group(), K = new Map(), pin = new Set
   for (const o of cull) { const c = o.userData.bs.center, k = Math.floor(c.x / 180) + ',' + Math.floor(c.z / 180) + (o.userData.in ? 'i' : ''); let p = K.get(k); if (!p) { const gr = new THREE.Group(); gr.matrixAutoUpdate = false; gr.updateMatrixWorld = () => { }; gr.parent = st; st.children.push(gr); K.set(k, p = { gr, in: o.userData.in, L: [], x: (Math.floor(c.x / 180) + .5) * 180, z: (Math.floor(c.z / 180) + .5) * 180, r: 0 }); petak.push(p); } p.L.push(o); p.r = Math.max(p.r, Math.hypot(c.x - p.x, c.z - p.z) + o.userData.bs.radius); }
   for (const q of new Set(cull.map(o => o.parent))) q.children = q.children.filter(o => !pin.has(o)); for (const p of petak) for (const o of p.L) { o.parent = p.gr; p.gr.children.push(o); } S.add(st); }
 // benda tersembunyi tidak perlu dihitung posisinya; dihitung lagi begitu tampak
-{ const asli = THREE.Object3D.prototype.updateMatrixWorld; THREE.Object3D.prototype.updateMatrixWorld = function (paksa) { if (this.visible === false) { if (paksa) this.matrixWorldNeedsUpdate = true; return; } asli.call(this, paksa); }; }
+{ const asli = THREE.Object3D.prototype.updateMatrixWorld; THREE.Object3D.prototype.updateMatrixWorld = function (paksa) { if (this.visible === false) { if (paksa) this.matrixWorldNeedsUpdate = true; return; } if (this.diam === true && !paksa) return; asli.call(this, paksa); }; }
 // pantulan air: cukup benda besar yang dekat, dan tidak perlu diperbarui tiap frame
 const REMEH = new Set(['metal', 'wood', 'fabric', 'glow', 'sign', 'mark', 'paving', 'tile', 'grass', 'emis']);
 function cermin(w) { const asli = w.onBeforeRender, simpan = []; let n = 0, terakhir = -9;
