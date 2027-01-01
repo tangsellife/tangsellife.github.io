@@ -7,6 +7,7 @@ const lingk = new THREE.TorusGeometry(1, .09, 4, 14, 4.4), lingk2 = new THREE.To
 const layang = (() => { const s = new THREE.Shape([[0, 0], [1.15, 1.5], [1.7, 5.4], [-.9, 2.7]].map(p => new THREE.Vector2(...p))); return new THREE.ShapeGeometry(s); })();
 
 import { raya } from './raya.js';
+import { raya2 } from './raya2.js';
 export function titik(X) {
   const { B, S, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, act, NIGHTL, motor, toren, ac, pick, low, FR } = X;
   const T = (t, bg, fg, a, o) => textSign(t, bg, fg, a, o), Q = rnd(909);
@@ -30,7 +31,6 @@ export function titik(X) {
   // ========== PEREMPATAN VIKTOR ==========
   { const f = B.frame(35.5, 0, 554.5, -.2); f.cbox('concrete', '#e6e1d4', 0, 0, 0, 6.4, .75, 5); f.box('grass', '#5f9a39', 0, .55, 0, 5.9, .24, 4.5); for (let i = 0; i < 9; i++) f.daun(pick(['#4f8a34', '#3f7a2e', '#7a9a3a'], Q), -2.5 + Q() * 5, 1.1, -1.8 + Q() * 3.6, .5, .55); tree(...f.w(-1, 0), 1, .62); for (let k = 0; k < 8; k++) f.box('plain', k % 2 ? '#2a2b2c' : '#f1efe8', -3 + k * .85, 0, 2.62, .84, .2, .2); reserve(f, -3.5, 3.5, -2.8, 2.8);
     for (const [id, x, z] of [['buaran', 43, 545], ['puspitek', 31, 566], ['puspitek', 63, 565]]) { const r = road(id), i = near(r, x, z), p = r.s[i], q = r.s[Math.min(r.s.length - 1, i + 1)], g = B.frame(p.x, 0, p.z, Math.atan2(q.x - p.x, q.z - p.z)); for (let u = -r.w + .6; u < r.w; u += 1.1) g.box('mark', '#e3e2da', u, 0, 0, .55, .037, 3.2); }
-    for (const [x, off, t, bg, fg] of [[26, 13, ['MOTOR BARU', 'DP RINGAN'], '#e8a21c', '#7a1518'], [6, 13, ['DISEWAKAN', '0812-0000-00'], '#2c3136', '#e9e4d4']]) { const g = Sl(x, off); for (const q of [-2.6, 2.6]) g.cbox('metal', '#6a7276', q, 0, 0, .3, 7, .3); g.box('plain', '#33373a', 0, 7, 0, 9, 4, .3); const u = T(t, bg, fg, 2.3, { h: 200 }); g.sign(u, 0, 9, .17, 8.7, 3.8); g.sign(u, 0, 9, -.17, 8.7, 3.8, Math.PI); }
     for (const [x, n] of [[10, 5], [-10, 4]]) { const g = Sl(x, 9.6); if (free(g, -n * 1.65, n * 1.65, -5.5, 1)) kios(g, n, rnd(x + 70)); } }
 
   // ========== SEKOLAH ISLAM (belakang kampus) ==========
@@ -57,7 +57,7 @@ export function titik(X) {
     { const f = U(197.5, 8.6); for (const s of [-1, 1]) { f.cbox('cat', '#e3dcc8', s * 4.6, 0, 0, .9, 3.6, .9); f.box('cat', '#b5583a', s * 4.6, 3.6, 0, 1.1, .16, 1.1); f.cbox('concrete', '#e6e2d8', s * 6.6, 0, .4, 3.4, 1, .3); } for (const s of [-1, 1]) { f.box('metal', '#e6ecec', s * 2.05, .1, -.2, 4, .1, .06); f.box('metal', '#e6ecec', s * 2.05, 2.3, -.2, 4, .1, .06); for (let k = 0; k <= 4; k++) f.box('metal', '#e6ecec', s * 2.05 - 2 + k, .1, -.2, .07, 2.3, .06); for (let k = 0; k < 4; k++) { f.geo('metal', k % 2 ? '#c9962e' : '#3f8a9c', lingk, s * 2.05 - 1.5 + k, 1.2, -.18, .4, .62, .5, 0, 0, k * 1.4); } } f.col(0, -.2, 8.2, .2, 2.4); const g = f.sub(0, 0, -5); g.box('roof', '#a8512f', 0, 4.4, 0, 13, .5, 5); g.box('cat', '#e3dcc8', 0, 3.6, 0, 12, .8, 4); for (const x of [-5.6, -2, 2, 5.6]) g.cbox('cat', '#e3dcc8', x, 0, 1.6, .5, 3.6, .5); parkir(f, 5, -7.6, 2, .7, .4); reserve(f, -8.4, 8.4, -8, 1); place('kampus', 197, jz(197) - 7, 'Kampus Viktor', 'school'); NIGHTL.push(f.w(0, 0)); } }
 
   // ========== SISI UTARA, barat ke timur ==========
-  kios(U(89.5, 9.4), 4, rnd(12));
+  raya2(X, { coret, seng, papan, parkir });
   // ruko hitam percetakan lalu toko sepeda listrik, bento, butik ungu
   // seng bercoret dan dinding bata merah melengkung di mulut Jl. Kodiklat Ampera
   // tembok kasar, gerbang seng, warung madura, bengkel bambu
