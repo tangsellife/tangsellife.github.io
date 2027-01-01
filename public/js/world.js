@@ -19,6 +19,7 @@ import { dalam4 } from './kampus4.js';
 import { dalamSekolah } from './sekolah3.js';
 import { kantor } from './kantor.js';
 import { jalan7 } from './jalan7.js';
+import { toko7 } from './toko7.js';
 import { lantai2, L2 } from './lantai2.js';
 export { L2 };
 import { jalur } from './jalur.js';
@@ -514,7 +515,7 @@ export function buildWorld(scene, q) {
   const KP = titik({ B, S, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, act, NIGHTL, motor: motorParkir, toren, ac, pick, low, FR });
   const X2 = { B, S, ROADS, road, near, along, reserve, free, kios, rnd, tree, place, toren, ac, pick, low, bebas, INTERACT }, KD = titik2(X2, KP);
   VX = { ...X2, parkir: KP.parkir, mobil: KD.mobil };
-  persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD); ampera(X2, KP, KD); depanSekolah(X2, KP, KD); jalan7({ ...X2, LAMPS });
+  persis({ ...X2, NIGHTL }, KP, KD); titik3(X2, KP, KD); ampera(X2, KP, KD); depanSekolah(X2, KP, KD); jalan7({ ...X2, LAMPS }); toko7(X2);
   kawasan({ B, S, along, road, near, reserve, free, kios, lahan, rnd, ruko, modern, house, tree, lampPost, place, HOUSES, TONE, R, pick, FR, maskAt, low, NIGHTL });
   serpongJaya({ ...X2, lampPost, HOUSES, STAF }, KP, KD);
   // ---- bangunan sepanjang jalan ----

@@ -1,5 +1,6 @@
 // Titik yang disetel ulang satu per satu dari keadaan jalan Oktober 2026: Jl. Raya Puspiptek dan Jl. Haji Jamat.
 // Nama usaha fiktif, tanpa logo.
+import { isiKeramik } from './toko7.js';
 import * as THREE from 'three';
 import { boxG, textSign } from './core.js';
 export function persis(X, K, D) {
@@ -17,7 +18,7 @@ export function persis(X, K, D) {
   // ================= JL. RAYA PUSPIPTEK =================
   // toko keramik berkanopi panjang
   di('keramik', 'puspitek', 106, 552, 3.2, 15, 8, f => { f.geo('metal', '#8d8f8c', boxG, 0, 3.5, -2.2, 15.4, .08, 7.6, .07); for (let x = -7.2; x <= 7.2; x += 3.6) { f.cyl('metal', '#6a7276', x, 0, 1, .06, 3.4, 6); f.rod('metal', '#6a7276', [x, 3.3, 1.2], [x + 3.4, 3.6, 1.2], .025, 4); } f.cbox('plaster', '#c9c4b8', 0, 0, -6, 15, 3.4, .2); f.box('concrete', '#9a9488', 0, 0, -2, 15.4, .05, 7.6);
-    for (let k = 0; k < (low ? 8 : 18); k++) { const x = -6.8 + (k % 9) * 1.7, z = k < 9 ? -.6 : -2.6; f.cbox('plain', pick(['#d9d4c6', '#b9a68c', '#8f9a94', '#c98a6a', '#e6e2d8', '#6f7a80'], Q), x, 0, z, 1.1, .5 + Q() * .7, .8); f.box('wood', '#4f7a3c', x, 0, z + .5, 1.2, .14, .2); } for (const x of [-3, 1.4, 5]) f.cbox('plain', pick(['#cfd3d2', '#a8a094', '#5b5f60'], Q), x, 0, 1.4, 1, 1.7, .1); papan(f, 'BIKIN MERCHANDISE LANGSUNG JADI', 'putih', 1.2, 3.1, 1.34, 6.4, 1.1, 7); const n = f.sub(-4.2, 0, 1.7); n.box('plain', '#ef7f1f', 0, 0, 0, 1.9, 3.7, .1); n.sign(T(['PROMO', 'KERAMIK', '49 RB'], '#ef7f1f', '#fff', .55, { h: 256 }), 0, 1.95, .06, 1.8, 3.3); parkir(f, 2, 5.6, 2.2, .9, .3); }, 2.2);
+    isiKeramik(f, low); papan(f, 'BIKIN MERCHANDISE LANGSUNG JADI', 'putih', 1.2, 3.1, 1.34, 6.4, 1.1, 7); const n = f.sub(-4.2, 0, 1.7); n.box('plain', '#ef7f1f', 0, 0, 0, 1.9, 3.7, .1); n.sign(T(['PROMO', 'KERAMIK', '49 RB'], '#ef7f1f', '#fff', .55, { h: 256 }), 0, 1.95, .06, 1.8, 3.3); parkir(f, 2, 5.6, 2.2, .9, .3); }, 2.2);
   // gedung abu besar dengan menara papan merah
   di('menara merah', 'puspitek', 420, 552, 3.6, 15, 11, f => { f.cbox('cat', '#8f989d', -1.5, 0, -6, 12, 9, 9.6); for (let y = 1.5; y < 9; y += 1.5) f.box('cat', '#7f888d', -1.5, y, -1.18, 12, .05, .03); f.box('cat', '#6f787d', -1.5, 9, -6, 12.3, .5, 9.9); f.box('plain', '#c4242b', 3.4, 4.4, -1.1, 2, 3.8, .12); f.sign(T(['KEDAI', 'PEDAS'], '#c4242b', '#fff', .9, { h: 200 }), 3.4, 6.3, -1.02, 1.9, 2.4); f.quad('win', '#24333c', 1.6, 1.5, -1.15, 5.4, 2.6); f.box('metal', '#e9ecec', 1.6, 3, -.4, 6, .12, 1.6); papan(f, 'KEDAI PEDAS', 'putih', 1.6, 3.6, .3, 5, .7);
     for (const [a, b] of [[4.8, -.4], [6.6, -.4], [4.8, -2], [6.6, -2]]) f.cbox('metal', '#a8242a', a, 0, b, .16, 11.6, .16); for (let y = 1; y < 11; y += 1.5) for (const z of [-.4, -2]) { f.rod('metal', '#a8242a', [4.8, y, z], [6.6, y + 1.3, z], .04, 4); f.box('metal', '#a8242a', 5.7, y, z, 1.8, .06, .06); } f.box('plain', '#8f1f24', 5.7, 9.6, -1.2, 3.4, 1.3, 2); f.sign(T('DRIVE THRU', '#8f1f24', '#fff', 3.4), 5.7, 10.25, -.18, 3.2, 1.1); f.box('concrete', '#8b8680', 1, 0, 1.2, 14, .04, 3.6); f.box('plain', '#c4242b', 6.9, .9, .6, .9, 1.4, .1); for (let k = 0; k < 6; k++) semak(f, -7 + k * .8, .9, .6); reserve(f, -7.6, 7.6, -11, 1); });

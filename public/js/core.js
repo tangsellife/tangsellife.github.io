@@ -184,7 +184,7 @@ export const M = {
 M.sign = null; // diisi atlas papan nama
 
 // ---------- atlas papan nama ----------
-const AT = 4096, AH = 5888; const cv = document.createElement('canvas'); cv.width = AT; cv.height = AH; const cx = cv.getContext('2d');
+const AT = 4096, AH = 6144; const cv = document.createElement('canvas'); cv.width = AT; cv.height = AH; const cx = cv.getContext('2d');
 const rak = []; let rakY = 0; const cache = new Map();
 export const atlasTex = new THREE.CanvasTexture(cv); atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 8;
 M.sign = new THREE.MeshStandardMaterial({ map: atlasTex, emissiveMap: atlasTex, emissive: 0xffffff, emissiveIntensity: .15, roughness: .55, alphaTest: .4 });
