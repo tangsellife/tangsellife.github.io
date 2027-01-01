@@ -52,6 +52,10 @@ async def main():
             await idle(p,1500); await S(p,"if(t.trip()){t.trip().e=1;t.trip().t=60}")
             if await S(p,"return P.area==='out'&&!t.trip()"): break
         await idle(p,800); chk('pulang KRL',await S(p,"return P.area==='out'&&Math.hypot(P.x-W.FR.stRabun.x,P.z-W.FR.stRabun.z)<30"))
+        # laboratorium sekolah: masuk, percobaan kol ungu sampai selesai, keluar
+        await S(p,"G.min=600;const i=W.INTERACT.find(a=>a.id==='door:labg');P.area='out';P.x=i.x;P.z=i.z;t.doAct(i)"); await idle(p,2800); await S(p,"const i=W.INTERACT.find(a=>a.id==='kolungu');P.x=i.x;P.z=i.z;t.doAct(i)")
+        for _ in range(3): await pick(p,'Netral'); await idle(p,300); await pick(p,'Lanjut|Selesai')
+        await idle(p,500); await S(p,"window.__mk=G.min;t.doAct(W.INTERACT.find(a=>a.id==='door:outlabg'))"); await idle(p,2600); chk('percobaan lab',await S(p,"return window.__mk>=614&&P.area==='out'&&Math.hypot(P.x-W.PLACES.labgis.x,P.z-W.PLACES.labgis.z)<6"))
         # tidur
         await S(p,"P.area='home';G.min=1300;t.doAct({id:'tidur'})"); await idle(p,3500); chk('tidur ke hari Selasa WFO',await S(p,"return G.day===1&&G.min<320&&G.daily.l.some(x=>x.e==='krlTiba')"))
         # semua misi punya target & bisa dimulai
