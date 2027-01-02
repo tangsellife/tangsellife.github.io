@@ -55,7 +55,8 @@ async def main():
         uang=await S(p,"return G.money"); chk('war KRL: kereta datang, pintu membuka',await maju("t.war.f==='dorong'"))
         chk('war KRL: tanpa mendorong ketinggalan kereta',await maju("t.war.f==='gagal'")); await maju("t.war.f===''"); await S(p,"t.war.auto=1"); await pick(p,'Coba lagi')
         await idle(p,1500); chk('war KRL: berhasil masuk gerbong',await maju("t.war.f==='kursi'",140)); await maju("t.war.f===''"); await idle(p,2500); chk('di gerbong, skor tercatat',await S(p,"return P.area==='train'&&!!t.trip()&&G.stat.war>200&&document.querySelectorAll('#war').length===0")); await S(p,"t.war.auto=0"); await p.screenshot(path='/tmp/v_krl.png'); await S(p,"t.trip().e=1;t.trip().t=60"); await idle(p,3500); chk('sampai kantor',await S(p,"return P.area==='office'&&P.y===60"))
-        await S(p,"t.doAct({id:'rapat'})"); [await pick(p) for _ in range(1)]; await idle(p,900); await pick(p); await idle(p,600); await S(p,"t.doAct({id:'door:pulang'})"); 
+        await S(p,"t.doAct({id:'rapat'})"); [await pick(p) for _ in range(1)]; await idle(p,900); await pick(p); await idle(p,600); await S(p,"G.min=1050;t.war.auto=1;t.doAct({id:'door:pulang'})"); await idle(p,1800); chk('sore: peron Tanah Abang',await S(p,"return P.area==='tnabang'&&t.war.f==='tunggu'")); await maju("t.war.f==='kursi'",140); await maju("t.war.f===''"); await idle(p,2500); await S(p,"t.war.auto=0"); chk('sore: naik dari Tanah Abang',await S(p,"return P.area==='train'&&t.trip()?.abang&&!t.W.TRAIN.kh"))
+        
         for _ in range(8):
             await idle(p,1500); await S(p,"if(t.trip()){t.trip().e=1;t.trip().t=60}")
             if await S(p,"return P.area==='out'&&!t.trip()"): break

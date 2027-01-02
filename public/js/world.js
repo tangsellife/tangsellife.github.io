@@ -18,7 +18,9 @@ import { dalam7 } from './kampus7.js';
 import { lantaiDua } from './sekolah10.js';
 import { dalamLab } from './sekolah12.js';
 import { peron } from './peron.js';
-import { buatGerbong, gerbongDalam } from './kereta.js';
+import { tanahAbang } from './tnabang.js';
+import { luarJendela } from './luar.js';
+import { buatRangkaian, gerbongDalam } from './kereta.js';
 import { dalam4 } from './kampus4.js';
 import { dalamSekolah } from './sekolah3.js';
 import { kantor } from './kantor.js';
@@ -135,7 +137,7 @@ export function terrainH(x, z) { const w = wet(x, z); if (w <= 0) return 0; cons
 export const groundH = (x, z) => (Math.abs(x) > H || maskAt(x, z) === 1 || maskAt(x, z) === 2) ? 0 : terrainH(x, z);
 
 // ---------- area interior (ditempatkan jauh dari peta) ----------
-export const AREA = { home: { x: 2000, y: 0, z: 0 }, mart: { x: 2200, y: 0, z: 0 }, office: { x: 3300, y: 60, z: 0 }, train: { x: 2700, y: 0, z: 0 }, sekolah: { x: 2400, y: 0, z: 0 } };
+export const AREA = { home: { x: 2000, y: 0, z: 0 }, mart: { x: 2200, y: 0, z: 0 }, office: { x: 3300, y: 60, z: 0 }, train: { x: 2700, y: 0, z: 0 }, sekolah: { x: 2400, y: 0, z: 0 }, tnabang: { x: 2700, y: 0, z: -450 } };
 export const PLACES = {}; // id → {x,z,name,type}
 const place = (id, x, z, name, type = 'poi') => (PLACES[id] = { id, x, z, name, type });
 export const INTERACT = []; // titik interaksi
@@ -563,7 +565,7 @@ let SCN; export function buildWorld(scene, q) { SCN = scene;
   mobilParkir(scene, low, q);
   interiors(); plantTrees(scene, low); B.build(scene); colliders = new Collider(B.cols);
   // kereta
-  for (let i = 0; i < 6; i++) { const t = buatGerbong(i); scene.add(t); TRAIN.cars.push(t); }
+  { const q = buatRangkaian(scene); TRAIN.cars = q.cars; TRAIN.susun = q.susun; }
   // air: planar reflection
   const wsh = { name: 'Air', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uNoise: U.uNoise, uT: U.uTime, uSun: U.uSun, uSunCol: U.uSunCol, uSky: U.uSky, fogC: { value: new THREE.Color() }, fogD: { value: .002 } },
     vertexShader: 'uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -606,7 +608,7 @@ function grass(scene, n) {
 }
 
 // ---------- interior ----------
-export const LIGHTS = { home: [], mart: [], office: [], train: [], sekolah: [] };
+export const LIGHTS = { home: [], mart: [], office: [], train: [], sekolah: [], tnabang: [] };
 function room(f, w, d, h, wall, floor, fmat = 'tile', win = [], cat = 'cat', buka) {
   f.box(fmat, floor, 0, -.1, 0, w, .1, d); f.box(cat, '#fbfaf7', 0, h, 0, w + .4, .15, d + .4);
   for (const [x, z, sx, sz, id] of [[0, -d / 2, w, .2, 'n'], [0, d / 2, w, .2, 's'], [-w / 2, 0, .2, d, 'w'], [w / 2, 0, .2, d, 'e']]) { if (id === 'e' && buka) { const [a, b, t] = buka; f.cbox(cat, wall, x, 0, (-d / 2 + a) / 2, sx, h, a + d / 2); f.cbox(cat, wall, x, 0, (b + d / 2) / 2, sx, h, d / 2 - b); f.box(cat, wall, x, t, (a + b) / 2, sx, h - t, b - a); continue; } if (win.includes(id)) { const L = Math.max(sx, sz), al = sx > sz; f.box(cat, wall, x, 0, z, sx, .9, sz); f.box(cat, wall, x, h - .5, z, sx, .5, sz); for (let k = 0; k <= Math.round(L / 3); k++) { const o = -L / 2 + k * L / Math.round(L / 3); f.box('plain', '#dfe3e2', al ? o : x, .9, al ? z : o, al ? .12 : .16, h - 1.4, al ? .16 : .12); } f.col(x, z, sx, sz, h); } else f.cbox(cat, wall, x, 0, z, sx, h, sz); }
@@ -718,13 +720,12 @@ function interiors() {
   // KANTOR JAKARTA (lantai atas)
   kantor({ B, A: AREA.office, room, act, LIGHTS, STAF, low: HEMAT });
   // GERBONG KRL
-  { const A = AREA.train, f = B.frame(A.x, A.y, A.z); gerbongDalam(f); LIGHTS.train.push([A.x - 6, 2.1, A.z], [A.x, 2.1, A.z], [A.x + 6, 2.1, A.z]);
+  { const A = AREA.train, f = B.frame(A.x, A.y, A.z); gerbongDalam(f); { const q = AREA.tnabang; tanahAbang(B.frame(q.x, q.y, q.z), STAF, LIGHTS.tnabang); } LIGHTS.train.push([A.x - 6, 2.1, A.z], [A.x, 2.1, A.z], [A.x + 6, 2.1, A.z]);
   }
 }
 export const luarKereta = []; // hanya tampak saat naik KRL
 export function scenery(scene) { // pemandangan berjalan dari jendela KRL
-  const g = new THREE.Group(), b = new Builder(), r = rnd(5); for (let i = 0; i < 70; i++) { const s = r() < .5 ? -1 : 1, f = b.frame(-150 + i * 4.3, -1.4, s * (9 + r() * 22), 0); if (r() < .7) { f.box('plaster', pick(WALL, r), 0, 0, 0, 6 + r() * 5, 3 + r() * 4, 6); f.gable(pick(ROOF, r), 0, 5, 0, 8, 1.8, 7); } else f.sph('grass', '#3f6f2a', 0, 3, 0, 2.4, 3, 2.4); } b.build(g); const f2 = b.frame(0, -1.5, 0); f2.box('grass', '#6d8a3f', 0, 0, 0, 420, .05, 90); for (let x = -150; x < 150; x += 25) for (const s of [-1, 1]) f2.box('metal', '#778', x, 0, s * 3.4, .2, 7, .2); b.build(g);
-  g.position.set(AREA.train.x, 0, AREA.train.z); g.traverse(o => { o.matrixAutoUpdate = true; o.frustumCulled = false; }); const h = g.clone(); scene.add(g, h); luarKereta.push(g, h); g.visible = h.visible = false; return (off) => { const L = 300; g.position.x = AREA.train.x - (off % L); h.position.x = g.position.x + L; };
+  return luarJendela(scene, AREA.train, luarKereta);
 }
 
 // ---------- jalur & navigasi ----------
